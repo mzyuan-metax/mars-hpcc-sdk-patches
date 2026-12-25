@@ -1,0 +1,9 @@
+// GRAPH-SPIKE compat：<cuda/utility>（CCCL 3.x 代际头；fa-cudir 两树均无）。
+// cuco 使用面实证（open_addressing_ref_impl.cuh / static_map_ref.inl）：该闭包内 cuda::std::*
+// 符号（pair/get/distance/iterator_traits/reduce/any_of/identity/...）均由 cccl 树 + 既有 overlay
+// 覆盖 → 此桩转发 utility/iterator 面保底；若命中符号缺口按编译错误补。
+#ifndef _CUDA_UTILITY_GRAPH_SPIKE
+#define _CUDA_UTILITY_GRAPH_SPIKE
+#include <cuda/std/utility>
+#include <cuda/std/iterator>
+#endif  // _CUDA_UTILITY_GRAPH_SPIKE

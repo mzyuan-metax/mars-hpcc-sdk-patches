@@ -1,0 +1,12 @@
+// GRAPH-SPIKE compat：<cuda/barrier> 名字占位桩。
+// cccl 树实现 = 内联 PTX mbarrier（'=l' 64 位约束）= htcc 指令级硬墙（asm 仅 32 位整型寄存器）。
+// cuco 的 barrier 使用面全部位于 CUCO_HAS_CUDA_BARRIER #if 分支内（补丁 __config 已门控关闭，
+// 走 cuco 自带 #else 可移植回退）→ 此桩仅提供名字占位、不被实例化。
+// 若未来需真实 block-scope barrier：语义可用 __syncthreads() 等价实现。
+#ifndef _CUDA_BARRIER_GRAPH_SPIKE
+#define _CUDA_BARRIER_GRAPH_SPIKE
+namespace cuda {
+template <auto Scope = 0>
+class barrier {};
+}  // namespace cuda
+#endif  // _CUDA_BARRIER_GRAPH_SPIKE

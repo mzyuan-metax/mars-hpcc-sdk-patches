@@ -1,0 +1,135 @@
+// GRAPH-SPIKE vendored minimal cuda/iterator（CCCL 扩展迭代器面；fa-cudir 两树均无）：
+//   counting_iterator / make_counting_iterator / constant_iterator / transform_iterator /
+//   make_transform_iterator —— cuco static_map/static_set 设备闭包使用面
+//   （open_addressing_impl.cuh 的 cub::DeviceSelect::If / DeviceReduce::TransformReduce 输入）。
+// 语义对齐 NVIDIA CCCL：counting/constant 按值 reference；transform reference = 可调用实返回
+// （get_slot 返回槽位引用 → 必须保留引用语义，cub 原地读写槽位）。
+#ifndef _CUDA_ITERATOR_GRAPH_SPIKE
+#define _CUDA_ITERATOR_GRAPH_SPIKE
+
+#include <cuda/std/cstddef>
+#include <cuda/std/type_traits>
+#include <iterator>  // std::random_access_iterator_tag
+
+namespace cuda {
+
+template <class T>
+class counting_iterator {
+  T n_;
+
+ public:
+  using value_type = T;
+  using difference_type = std::ptrdiff_t;
+  using pointer = T*;
+  using reference = T;  // 按值（NVIDIA counting_iterator 语义）
+  using iterator_category = std::random_access_iterator_tag;
+
+  __host__ __device__ constexpr counting_iterator() = default;
+  __host__ __device__ constexpr explicit counting_iterator(T n) : n_(n) {}
+
+  __host__ __device__ constexpr T operator*() const { return n_; }
+  __host__ __device__ constexpr T operator[](difference_type i) const { return static_cast<T>(n_ + i); }
+  __host__ __device__ constexpr counting_iterator& operator++() { ++n_; return *this; }
+  __host__ __device__ constexpr counting_iterator operator++(int) { auto r = *this; ++n_; return r; }
+  __host__ __device__ constexpr counting_iterator& operator--() { --n_; return *this; }
+  __host__ __device__ constexpr counting_iterator operator--(int) { auto r = *this; --n_; return r; }
+  __host__ __device__ constexpr counting_iterator& operator+=(difference_type i) { n_ += i; return *this; }
+  __host__ __device__ constexpr counting_iterator& operator-=(difference_type i) { n_ -= i; return *this; }
+  __host__ __device__ constexpr T get() const { return n_; }
+
+  __host__ __device__ constexpr friend counting_iterator operator+(counting_iterator a, difference_type i) { a.n_ += i; return a; }
+  __host__ __device__ constexpr friend counting_iterator operator+(difference_type i, counting_iterator a) { a.n_ += i; return a; }
+  __host__ __device__ constexpr friend counting_iterator operator-(counting_iterator a, difference_type i) { a.n_ -= i; return a; }
+  __host__ __device__ constexpr friend difference_type operator-(counting_iterator a, counting_iterator b) { return static_cast<difference_type>(a.n_ - b.n_); }
+  __host__ __device__ constexpr friend bool operator==(counting_iterator a, counting_iterator b) { return a.n_ == b.n_; }
+  __host__ __device__ constexpr friend bool operator!=(counting_iterator a, counting_iterator b) { return a.n_ != b.n_; }
+  __host__ __device__ constexpr friend bool operator<(counting_iterator a, counting_iterator b) { return a.n_ < b.n_; }
+  __host__ __device__ constexpr friend bool operator<=(counting_iterator a, counting_iterator b) { return a.n_ <= b.n_; }
+  __host__ __device__ constexpr friend bool operator>(counting_iterator a, counting_iterator b) { return a.n_ > b.n_; }
+  __host__ __device__ constexpr friend bool operator>=(counting_iterator a, counting_iterator b) { return a.n_ >= b.n_; }
+};
+
+template <class T>
+__host__ __device__ constexpr counting_iterator<T> make_counting_iterator(T n) {
+  return counting_iterator<T>(n);
+}
+
+template <class T>
+class constant_iterator {
+  T v_;
+  std::ptrdiff_t n_;
+
+ public:
+  using value_type = T;
+  using difference_type = std::ptrdiff_t;
+  using pointer = void;  // 无可寻址对象
+  using reference = T;   // 按值
+  using iterator_category = std::random_access_iterator_tag;
+
+  __host__ __device__ constexpr constant_iterator() = default;
+  __host__ __device__ constexpr explicit constant_iterator(T v) : v_(v), n_(0) {}
+
+  __host__ __device__ constexpr T operator*() const { return v_; }
+  __host__ __device__ constexpr T operator[](difference_type) const { return v_; }
+  __host__ __device__ constexpr constant_iterator& operator++() { ++n_; return *this; }
+  __host__ __device__ constexpr constant_iterator operator++(int) { auto r = *this; ++n_; return r; }
+  __host__ __device__ constexpr constant_iterator& operator--() { --n_; return *this; }
+  __host__ __device__ constexpr constant_iterator operator--(int) { auto r = *this; --n_; return r; }
+  __host__ __device__ constexpr constant_iterator& operator+=(difference_type i) { n_ += i; return *this; }
+  __host__ __device__ constexpr constant_iterator& operator-=(difference_type i) { n_ -= i; return *this; }
+
+  __host__ __device__ constexpr friend constant_iterator operator+(constant_iterator a, difference_type i) { a.n_ += i; return a; }
+  __host__ __device__ constexpr friend constant_iterator operator-(constant_iterator a, difference_type i) { a.n_ -= i; return a; }
+  __host__ __device__ constexpr friend difference_type operator-(constant_iterator a, constant_iterator b) { return a.n_ - b.n_; }
+  __host__ __device__ constexpr friend bool operator==(constant_iterator a, constant_iterator b) { return a.n_ == b.n_; }
+  __host__ __device__ constexpr friend bool operator!=(constant_iterator a, constant_iterator b) { return a.n_ != b.n_; }
+};
+
+template <class Iter, class Func>
+class transform_iterator {
+  Iter it_;
+  Func f_;
+
+  using base_ref = decltype(*std::declval<Iter&>());
+
+ public:
+  using reference = cuda::std::remove_cv_t<cuda::std::invoke_result_t<Func&, base_ref>>;
+  // 注：get_slot 场景下 invoke 结果本身即引用（槽位 ref）→ reference 保留引用语义；
+  // 若结果为值类型，remove_cv 后仍为引用形态需再剥离——用条件：
+  using value_type = cuda::std::remove_reference_t<
+    cuda::std::conditional_t<cuda::std::is_reference<reference>::value,
+                             cuda::std::remove_reference_t<reference>,
+                             reference>>;
+  using difference_type = typename Iter::difference_type;
+  using pointer = value_type*;
+  using iterator_category = typename Iter::iterator_category;
+
+  __host__ __device__ constexpr transform_iterator() = default;
+  __host__ __device__ constexpr transform_iterator(Iter it, Func f) : it_(it), f_(f) {}
+
+  __host__ __device__ constexpr reference operator*() const { return static_cast<reference>(f_(*it_)); }
+  __host__ __device__ constexpr reference operator[](difference_type i) const { return static_cast<reference>(f_(it_[i])); }
+  __host__ __device__ constexpr transform_iterator& operator++() { ++it_; return *this; }
+  __host__ __device__ constexpr transform_iterator operator++(int) { auto r = *this; ++it_; return r; }
+  __host__ __device__ constexpr transform_iterator& operator--() { --it_; return *this; }
+  __host__ __device__ constexpr transform_iterator operator--(int) { auto r = *this; --it_; return r; }
+  __host__ __device__ constexpr transform_iterator& operator+=(difference_type i) { it_ += i; return *this; }
+  __host__ __device__ constexpr transform_iterator& operator-=(difference_type i) { it_ -= i; return *this; }
+  __host__ __device__ constexpr Iter base() const { return it_; }
+
+  __host__ __device__ constexpr friend transform_iterator operator+(transform_iterator a, difference_type i) { a.it_ += i; return a; }
+  __host__ __device__ constexpr friend transform_iterator operator-(transform_iterator a, difference_type i) { a.it_ -= i; return a; }
+  __host__ __device__ constexpr friend difference_type operator-(transform_iterator a, transform_iterator b) { return a.it_ - b.it_; }
+  __host__ __device__ constexpr friend bool operator==(transform_iterator a, transform_iterator b) { return a.it_ == b.it_; }
+  __host__ __device__ constexpr friend bool operator!=(transform_iterator a, transform_iterator b) { return a.it_ != b.it_; }
+  __host__ __device__ constexpr friend bool operator<(transform_iterator a, transform_iterator b) { return a.it_ < b.it_; }
+};
+
+template <class Iter, class Func>
+__host__ __device__ constexpr auto make_transform_iterator(Iter it, Func f) {
+  return transform_iterator<Iter, Func>(it, f);
+}
+
+}  // namespace cuda
+
+#endif  // _CUDA_ITERATOR_GRAPH_SPIKE

@@ -1,0 +1,32 @@
+# probes/3.10.2.6/ —— 边界定界探针
+
+> 探针 = 缺口最小复现 + 边界定界 + 回归门禁三位一体的真卡取证资产。
+> 每个探针对应 GAPS.md 一项缺口；目录名 = `probe-<缺口短名>/`。
+
+## 探针协议（四步）
+
+1. **最小复现**：把缺口收缩到最小 kernel / TU / 构建单元（剥离项目依赖）；
+2. **边界定界矩阵**：变量矩阵隔离（类型 × 维度 × 路径 × 编译选项），逐格记录
+   通过/失败——定界「缺口到底在哪一层」（例：htcc `T&&` functor 误编译用
+   单层 vs 嵌套 × 有/无右值重载 × viable 性矩阵层隔离）；
+3. **真卡取证**：htcc/ht-smi 环境实跑，原始输出落盘（`evidence/` 子目录），
+   结论写探针 README（现象/根因/影响面/复现命令）；
+4. **回归门禁**：探针脚本化入库——SDK 升级或补丁应用后复跑；
+   **缺口消失自动告警「转支持」**（flagtree `diag_transpose_gap.py` 先例：
+   xfail 跟踪 + 缺口消失告警，转支持后同步 GAPS.md 与项目 PORT-HISTORY）。
+
+## 纪律
+
+- 探针必须可在干净环境一键复现（入口脚本 + 依赖注明）；
+- 真机 GPU 测试周期闭环：部署→占用→测试→**释放**（ht-smi 复核 no process found）；
+- 抢卡禁止：卡上有外部负载时排队等待；CPU 密集编译限核降优先级。
+
+## 计划探针（按 GAPS.md 优先级）
+
+| 探针 | 对应缺口 | 形态 | 状态 |
+|---|---|---|---|
+| `probe-visibility-propagation/` | #8 htcc visibility 传播 | 最小共享库：hidden preset × namespace 导出宏 × 跨 TU 引用 | 待建 |
+| `probe-int128-expr-matrix/` | #7 htcc __int128 表达式 | 表达式上下文矩阵（类型上下文 vs 运算 vs static_cast vs 迭代器 difference_type） | 待建（iota-diff 补丁可作修复侧验证） |
+| `probe-asm-constraint-matrix/` | #6 htcc asm 约束面 | r/l/h/f 等约束 × 32/64 位操作数最小 kernel | 待建 |
+| `probe-bf16-tlsum/` | #2 hcTriton bf16 tl.sum | 最小 Triton kernel（bf16 vs fp16 对照） | 待建 |
+| `probe-tuple-assignment-wall/` | #9 hcThrust tuple 墙 | member operator= 赋值族最小 TU 定界复验 | 待建 |

@@ -1,0 +1,70 @@
+// Spike 2 overlay：fa-cudir 缺 cuda::hash（CCCL cuda/functional 扩展面；cuco 默认哈希与
+// cugraph key_store/kv_store 显式指定均依赖它）。提供最小等价 shim：
+//   - murmurhash3_32（x86_32、seed=0、4 字节输入单块）——与 cugraph 显式指定的算法同名同意图；
+//   - xxhash_32 以同实现顶替（只影响桶分布，不影响正确性；生产应 vendor 真 CCCL 实现或上游化）。
+// 仅 spike 证据用途；正式移植应作为独立适配件评审。
+#ifndef _CUDA_FUNCTIONAL_GRAPH_SPIKE_SHIM
+#define _CUDA_FUNCTIONAL_GRAPH_SPIKE_SHIM
+
+#include <cuda/std/cstdint>
+
+// cuco 使用面还包含 cuda::proclaim_return_type（open_addressing/kernels.cuh 等 9 文件）——
+// 转发 fa-cudir cccl/ 树的真实现（本 shim 顶替 <cuda/functional> 后需自行补齐）。
+#include <cuda/__functional/proclaim_return_type.h>
+
+namespace cuda {
+
+enum class hash_algorithm { xxhash_32, murmurhash3_32 };
+
+namespace detail {
+__device__ __host__ inline uint32_t murmurhash3_32(uint32_t key) {
+  const uint32_t c1 = 0xcc9e2d51u, c2 = 0x1b873593u;
+  uint32_t h = 0u;  // seed = 0
+  uint32_t k = key;
+  k *= c1;
+  k = (k << 15) | (k >> 17);
+  k *= c2;
+  h ^= k;
+  h = (h << 13) | (h >> 19);
+  h = h * 5u + 0xe6546b64u;
+  h ^= 4u;  // 输入长度 = 4 字节
+  h ^= h >> 16;
+  h *= 0x85ebca6bu;
+  h ^= h >> 13;
+  h *= 0xc2b2ae35u;
+  h ^= h >> 16;
+  return h;
+}
+}  // namespace detail
+
+template <class T, hash_algorithm A = hash_algorithm::murmurhash3_32>
+struct hash;
+
+// LP64：int32_t=int, uint32_t=unsigned int, int64_t=long, uint64_t=size_t=unsigned long
+template <hash_algorithm A>
+struct hash<uint32_t, A> {
+  __device__ uint32_t operator()(uint32_t k) const { return detail::murmurhash3_32(k); }
+};
+template <hash_algorithm A>
+struct hash<int32_t, A> {
+  __device__ uint32_t operator()(int32_t k) const {
+    return detail::murmurhash3_32(static_cast<uint32_t>(k));
+  }
+};
+template <hash_algorithm A>
+struct hash<uint64_t, A> {
+  __device__ uint32_t operator()(uint64_t k) const {
+    return detail::murmurhash3_32(static_cast<uint32_t>(k)) ^
+           detail::murmurhash3_32(static_cast<uint32_t>(k >> 32));
+  }
+};
+template <hash_algorithm A>
+struct hash<int64_t, A> {
+  __device__ uint32_t operator()(int64_t k) const {
+    return hash<uint64_t, A>{}(static_cast<uint64_t>(k));
+  }
+};
+
+}  // namespace cuda
+
+#endif  // _CUDA_FUNCTIONAL_GRAPH_SPIKE_SHIM

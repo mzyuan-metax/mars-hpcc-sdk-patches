@@ -1,0 +1,59 @@
+--- a/include/cuco/detail/open_addressing/open_addressing_impl.cuh
++++ b/include/cuco/detail/open_addressing/open_addressing_impl.cuh
+@@ -909,29 +909,38 @@
+       cuda::counting_iterator{size_type{0}},
+       detail::open_addressing_ns::get_slot<has_payload, storage_ref_type>(this->storage_ref()));
+ 
++    // [CUGRAPH-M1-SURGERY-1] hcCUB 无 cub::DeviceReduce::TransformReduce（供应商 CUB
++    // 代际缺口：DeviceReduce 仅 Reduce/ReduceByKey；CUB_VERSION 宏=101700 vendor 编码）。
++    // 上游 TransformReduce(nullptr, bytes, first, d_out, n, plus, is_filled, 0, stream)
++    // 语义 = sum_{i in [0,n)} is_filled(*first_i)，init 0。等价组合替代：
++    // 嵌套 transform iterator（counting → get_slot → is_filled）+ DeviceReduce::Reduce。
++    // 迭代器形态与 retrieve_all 的 DeviceSelect::If 输入同构（该路径供应商在位、先例已证）。
++    // 已知限制：hcCUB Reduce num_items 形参为 int（OffsetT=int 口径）→ capacity>2^31 时
++    // static_cast<int> 截断；本里程碑 e2e 规模远小于此，>2^31 槽位需 hcCUB 升级或手写
++    // count kernel 替代（记录于 cuco-surgery/README.md）。
++    auto const filled_begin = cuda::make_transform_iterator(slot_begin, is_filled);
++
+     std::size_t temp_storage_bytes = 0;
+ 
+-    CUCO_CUDA_TRY(cub::DeviceReduce::TransformReduce(nullptr,
+-                                                     temp_storage_bytes,
+-                                                     slot_begin,
+-                                                     d_count,
+-                                                     this->capacity(),
+-                                                     cuda::std::plus<size_type>{},
+-                                                     is_filled,
+-                                                     size_type{0},
+-                                                     stream.get()));
++    CUCO_CUDA_TRY(cub::DeviceReduce::Reduce(nullptr,
++                                            temp_storage_bytes,
++                                            filled_begin,
++                                            d_count,
++                                            static_cast<int>(this->capacity()),
++                                            cuda::std::plus<size_type>{},
++                                            size_type{0},
++                                            stream.get()));
+ 
+     auto d_temp_storage = temp_allocator.allocate(temp_storage_bytes, stream);
+ 
+-    CUCO_CUDA_TRY(cub::DeviceReduce::TransformReduce(d_temp_storage,
+-                                                     temp_storage_bytes,
+-                                                     slot_begin,
+-                                                     d_count,
+-                                                     this->capacity(),
+-                                                     cuda::std::plus<size_type>{},
+-                                                     is_filled,
+-                                                     size_type{0},
+-                                                     stream.get()));
++    CUCO_CUDA_TRY(cub::DeviceReduce::Reduce(d_temp_storage,
++                                            temp_storage_bytes,
++                                            filled_begin,
++                                            d_count,
++                                            static_cast<int>(this->capacity()),
++                                            cuda::std::plus<size_type>{},
++                                            size_type{0},
++                                            stream.get()));
+ 
+     size_type h_count;
+     CUCO_CUDA_TRY(cuco::detail::memcpy_async(

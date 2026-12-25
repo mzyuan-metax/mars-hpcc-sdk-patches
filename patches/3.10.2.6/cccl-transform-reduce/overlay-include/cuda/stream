@@ -1,0 +1,6 @@
+// GRAPH-SPIKE compat：cuco 26.12 include <cuda/stream>（CCCL 3.x 已更名 <cuda/stream_ref>）。
+// 转发到 fa-cudir cccl/ 树的真 stream_ref（cuda::stream_ref{cudaStream_t}/get/wait/ready 齐全）。
+#ifndef _CUDA_STREAM_GRAPH_SPIKE
+#define _CUDA_STREAM_GRAPH_SPIKE
+#include <cuda/stream_ref>
+#endif  // _CUDA_STREAM_GRAPH_SPIKE

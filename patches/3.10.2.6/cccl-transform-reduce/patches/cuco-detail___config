@@ -1,0 +1,77 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2022-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+// GRAPH-SPIKE PATCHED COPY（非上游原样）：原文件= cuco-src/include/cuco/detail/__config @9f69f1f。
+// 仅 spike 旁路三个版本硬门（NVCC>=12 / CCCL>=3.6 / __CUDA_ARCH_LIST__），其余逐行保持上游原样。
+// 上游门槛依据（真机宏环境 2026-12-22）：fa-cudir cu-bridge __CUDACC_VER_MAJOR__=11、
+// cccl 树 CCCL_VERSION=2008002(2.8.2)、__CUDA_ARCH_LIST__ 未定义。
+
+#pragma once
+
+#include <nv/target>
+#include <cuda/std/__cccl/ptx_isa.h>
+#include <cuda/std/version>
+
+// [GRAPH-SPIKE-4] CCCL 3.6 代际经传递 include 提供的 cuda::mul_hi / cuda::static_for，
+// fa-cudir 两树均缺失 → 显式引入 vendored 最小等价实现（见 graph_spike_ext 头注释）。
+#include <cuda/graph_spike_ext>
+
+// [SPIKE-BYPASS-1] 上游：NVCC version 12.0 or later is required（fa-cudir 报 11.6）
+#if !defined(__CUDACC_VER_MAJOR__) || !defined(__CUDACC_VER_MINOR__)
+#error "NVCC version not found"
+#endif
+
+#if !defined(__CUDACC_EXTENDED_LAMBDA__)
+#error "Support for extended device lambdas is required (nvcc flag --expt-extended-lambda)"
+#endif
+
+// [SPIKE-BYPASS-2] 上游：CCCL version 3.6.0 or later is required（fa-cudir cccl 树 2.8.2）
+
+// WAR for cuCollections/804: work around the nvcc __cuda_is_local / isspacep.local
+// miscompile on CUDA < 13.1. CCCL's auto-define of this macro only fires when
+// NDEBUG is not set, but cuco builds Release, so define it unconditionally for
+// affected toolkit versions.
+#if !defined(_CCCL_ATOMIC_UNSAFE_AUTOMATIC_STORAGE) \
+  && ((__CUDACC_VER_MAJOR__ < 13) || (__CUDACC_VER_MAJOR__ == 13 && __CUDACC_VER_MINOR__ < 1))
+#define _CCCL_ATOMIC_UNSAFE_AUTOMATIC_STORAGE
+#endif
+
+// WAR for libcudacxx/296
+// [SPIKE-BYPASS-3] 上游：_NV_FIRST_ARG(__CUDA_ARCH_LIST__)（fa-cudir 无 __CUDA_ARCH_LIST__）
+// htcore1000 对应 cu-bridge -gencode→__CUDA_ARCH__=700 口径，取 700 为最小 arch 替身。
+#ifdef __CUDA_ARCH_LIST__
+#define CUCO_CUDA_MINIMUM_ARCH _NV_FIRST_ARG(__CUDA_ARCH_LIST__)
+#else
+#define CUCO_CUDA_MINIMUM_ARCH 700
+#endif
+
+// [GRAPH-SPIKE-5] 上游门：CUDART_VERSION && MIN_ARCH>=700 → CUCO_HAS_CUDA_BARRIER。
+// 此处关闭：cccl 树 cuda/barrier 实现 = 内联 PTX mbarrier（'=l' 64 位约束），htcc asm 约束
+// 仅 32 位整型寄存器 = 指令级硬墙（cu-bridge 仅 flag 级翻译、无 PTX 指令级翻译）。
+// 关闭后 cuco 走其自带 #else 可移植回退（strided copy + g.sync()，见
+// open_addressing_ref_impl.cuh make_copy）——上游认可的备选路径，非桩替 PTX。
+// #if defined(CUDART_VERSION) && (CUCO_CUDA_MINIMUM_ARCH >= 700)
+// #define CUCO_HAS_CUDA_BARRIER
+// #endif
+
+#if defined(CUDART_VERSION) && (CUDART_VERSION >= 12010)
+#define CUCO_HAS_CG_INVOKE_ONE
+#endif
+
+#if (CUCO_CUDA_MINIMUM_ARCH >= 700)
+#define CUCO_HAS_INDEPENDENT_THREADS
+#endif
+
+#if defined(__SIZEOF_INT128__)
+#define CUCO_HAS_INT128
+#endif
+
+#if defined(CUCO_HAS_INT128) && (CUCO_CUDA_MINIMUM_ARCH >= 900) && (__cccl_ptx_isa >= 840)
+#define CUCO_HAS_128BIT_ATOMICS
+#endif
+
+#if defined(CUDART_VERSION) && (CUDART_VERSION >= 12000)
+#define CUCO_HAS_CG_REDUCE_UPDATE_ASYNC
+#endif

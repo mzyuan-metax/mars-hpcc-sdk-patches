@@ -1,0 +1,62 @@
+// GRAPH-SPIKE vendored extensions（cuco 26.12 钉版 vs fa-cudir 工具链缺口的最小等价实现）：
+//   · cuda::mul_hi —— CCCL 3.6/CUDA 13 代际提供；fa-cudir 两树均无（grep 全 SDK 零命中）。
+//     cuco 使用面：utils.cuh hash_to_index（uint32×uint32→uint32 高位；uint64×uint64→uint64 高位）。
+//   · cuda::static_for<N>(f) —— 编译期展开循环；fa-cudir 无。cuco 使用面：static_map_ref.inl
+//     bucket 内探测（lambda 参数需 i() 可调用形态 → 传 integral_constant；i() 作桶索引与
+//     intra_bucket_index 赋值 → 索引类型取 int32_t 匹配 bucket_probing_results 字段）。
+// 仅 spike 证据用途；正式移植应 vendor 真 CCCL 实现或推动厂商工具链升级。
+#ifndef _CUDA_GRAPH_SPIKE_EXT
+#define _CUDA_GRAPH_SPIKE_EXT
+
+#include <cuda/std/cstdint>
+#include <cuda/std/type_traits>
+#include <type_traits>  // std::index_sequence / make_index_sequence / integral_constant（htcc 设备 pass 对 host 头容忍度已由 cuco 自身 <type_traits> 等用法实证）
+
+namespace cuda {
+
+// ---- mul_hi：乘积高位 ----
+__device__ __host__ inline std::uint32_t mul_hi(std::uint32_t a, std::uint32_t b) {
+  return static_cast<std::uint32_t>((static_cast<std::uint64_t>(a) * b) >> 32);
+}
+
+__device__ __host__ inline std::uint64_t mul_hi(std::uint64_t a, std::uint64_t b) {
+  // 128-bit 乘积的高 64 位（32-bit 分块 emulation；各项 < 2^33 无溢出）
+  const std::uint64_t a_lo = static_cast<std::uint32_t>(a);
+  const std::uint64_t a_hi = a >> 32;
+  const std::uint64_t b_lo = static_cast<std::uint32_t>(b);
+  const std::uint64_t b_hi = b >> 32;
+  const std::uint64_t lolo = a_lo * b_lo;
+  const std::uint64_t hilo = a_hi * b_lo;
+  const std::uint64_t lohi = a_lo * b_hi;
+  const std::uint64_t hihi = a_hi * b_hi;
+  const std::uint64_t mid = (lolo >> 32) + static_cast<std::uint32_t>(hilo) +
+                            static_cast<std::uint32_t>(lohi);  // < 2^33
+  return hihi + (hilo >> 32) + (lohi >> 32) + (mid >> 32);
+}
+
+// ---- static_for<N>(f)：编译期展开 ----
+namespace detail {
+template <class F, std::size_t I>
+__host__ __device__ constexpr void graph_spike_static_for_one(F&& f) {
+  f(std::integral_constant<std::int32_t, static_cast<std::int32_t>(I)>{});
+}
+template <class F, std::size_t... I>
+__host__ __device__ constexpr void graph_spike_static_for_impl(F&& f, std::index_sequence<I...>) {
+  int const dummy[] = {0, (graph_spike_static_for_one<F, I>(f), 0)...};
+  static_cast<void>(dummy);
+}
+}  // namespace detail
+
+template <std::size_t N, class F>
+__host__ __device__ constexpr void graph_spike_static_for_n(F&& f) {
+  detail::graph_spike_static_for_impl<F>(f, std::make_index_sequence<N>{});
+}
+
+template <auto N, class F>
+__host__ __device__ constexpr void static_for(F&& f) {
+  graph_spike_static_for_n<static_cast<std::size_t>(N)>(f);
+}
+
+}  // namespace cuda
+
+#endif  // _CUDA_GRAPH_SPIKE_EXT

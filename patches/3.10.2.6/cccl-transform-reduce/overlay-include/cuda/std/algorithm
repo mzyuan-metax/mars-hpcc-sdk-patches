@@ -1,0 +1,11 @@
+// GRAPH-SPIKE compat：CCCL 3.x 移除顶层 <cuda/std/algorithm>；cuco 26.12（5 文件）与 cugraph
+// （similarity_functor.cuh）仍 include 它。闭包使用面实证：min/max/any_of/reduce →
+// 转发 cccl 树 3.x 内部 __algorithm 真头。（host ref 的其余算法函数如后续命中按错误补。）
+#ifndef _CUDA_ALGORITHM_GRAPH_SPIKE
+#define _CUDA_ALGORITHM_GRAPH_SPIKE
+#include <cuda/std/__algorithm/min.h>
+#include <cuda/std/__algorithm/max.h>
+#include <cuda/std/__algorithm/any_of.h>
+#include <cuda/std/__algorithm/all_of.h>
+#include <cuda/std/__algorithm/none_of.h>
+#endif  // _CUDA_ALGORITHM_GRAPH_SPIKE

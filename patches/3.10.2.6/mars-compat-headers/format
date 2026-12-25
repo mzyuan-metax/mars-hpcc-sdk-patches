@@ -1,0 +1,39 @@
+/* format — Mars HTHPCC port: std::format shim over spdlog's bundled {fmt}.
+ *
+ * System g++ 11.4 (Ubuntu 22.04) lacks <format> (std::format landed in GCC 13);
+ * cudf 26.12 uses std::format in 13 files / ~107 call sites. spdlog 1.14.1
+ * (a cudf dependency via rapids-logger) bundles a complete {fmt} library —
+ * this header maps the std::format surface onto it.
+ *
+ * NOTE: injecting into namespace std is technically UB; it is the standard
+ * pragmatic backport approach and is contained to this platform build.
+ * std::formatter specializations by user code derive from the shim's primary
+ * template (fmt::formatter compatible layout).
+ */
+#pragma once
+
+/* Mars HTHPCC port: header-only mode for spdlog's bundled {fmt} */
+#ifndef FMT_HEADER_ONLY
+#define FMT_HEADER_ONLY
+#endif
+
+#include <spdlog/fmt/bundled/format.h>
+#include <spdlog/fmt/bundled/chrono.h>
+
+namespace std {
+
+using fmt::format;
+using fmt::vformat;
+using fmt::format_to;
+using fmt::format_to_n;
+using fmt::formatted_size;
+using fmt::make_format_args;
+using fmt::format_context;
+using fmt::format_parse_context;
+using fmt::format_args;
+using fmt::basic_format_args;
+
+template <typename T, typename Char = char>
+struct formatter : fmt::formatter<T, Char> {};
+
+} // namespace std
