@@ -17,7 +17,7 @@ tag + Release。厂商平台级更新（新 SDK）触发探针套件重跑——
 | 分支 | 状态 | 说明 |
 |---|---|---|
 | `main` | 🔄 开发线 | 补丁族平铺；探针 + 配方；验证完成后切版本 |
-| `sdk-<版本>` | 规划中 | 真机验证后切出；冻结；每个验证过的 SDK 版本线一个 |
+| `sdk-3.10.2.6` | ✅ 冻结 · **0.2.0** | 真机验证；以自解压 `.run` 安装包发布 → `/opt/hpcc-patches`；每个验证过的 SDK 版本线一个分支 |
 
 # 2. 特性
 
@@ -28,14 +28,19 @@ tag + Release。厂商平台级更新（新 SDK）触发探针套件重跑——
 - `cccl-iota-diff` —— htcc `__int128` 表达式缺口的 staged CCCL 单行补丁
   （`counting_iterator::difference_type` 回落）；
 - `mars-compat-headers` —— include 路径最前覆盖头，把 hc 执行策略后端别名到
-  NVIDIA 命名空间名（消费源码零改动）；
+  NVIDIA 命名空间名（消费源码零改动）；另含 `<cuda/cmath>` libcu++ 伞头，转发 SDK
+  htcc 兼容 `<cuda/std/cmath>` 并供 `cuda::ceil_div`（GAPS #14）；
 - `rmm-cccl-decl-shim` —— CCCL 3.6 声明级兼容 shim；
 - `cuda-bindings-standin` —— `cuda.bindings` driver/runtime 平台替身层。
 
 **探针**：边界定界探针带回归门禁——缺口消失自动告警「转支持」（xfail 跟踪先例）。
 
-**配方**：跨版本构建侧规避（htcc visibility preset 修复、int128 三层规避、
-bf16 `tl.sum` fp32 累加、FP8/FP4 诚实硬件门控）。
+**配方（6 个）**：跨版本构建侧规避——htcc visibility preset 修复、int128 三层规避、
+bf16 `tl.sum` fp32 累加、FP8/FP4 诚实硬件门控、PTX→ROCm C++ 替代策略、
+`__grid_constant__` 空宏关键字规避（GAPS #15）。
+
+**分发**：每个验证过的补丁集打包为自解压 `.run` 安装包，文件落位 **`/opt/hpcc-patches`**，
+环境经 `/etc/profile.d/hpcc-patches.sh` 受管标记块接线（见 §5）。
 
 **不在范围（诚实死路，仅门控）**：cuFile/GDS 存储直读（厂商内核模块不可移植）、
 FP8/FP4 硬件执行单元（仅软件语义路径）、hcFaiss SDK 发行渠道（厂商包与我们适配的
@@ -47,8 +52,8 @@ CPU 路线版本均已存在；渠道确认另行跟踪）。
 - 新缺口定界：最小复现 → 边界矩阵 → 真卡取证 → 回归探针；
 - [GAPS.md](GAPS.md) 缺口台账（四态口径：支持 / 不支持含原因 / 初判不支持 /
   转支持），与平台技能「待验证 / 已知缺口」队列互链；
-- 入册缺口盘点：13 项台账，按可修复性三分类——头文件级可修 / 自研源码线可修 /
-  死路诚实门控。
+- 缺口台账：22 项，按可修复性三分类——头文件级可修 / 自研源码线可修 /
+  死路诚实门控（见 [GAPS.md](GAPS.md)）。
 
 # 4. 提示词
 
@@ -60,9 +65,11 @@ CPU 路线版本均已存在；渠道确认另行跟踪）。
 
 完整约定：[AGENTS.md](AGENTS.md)。
 
-# 5. 编译
+# 5. 编译与安装
 
-本仓不产二进制；「编译」= 消费项目应用补丁族：
+本仓不在树内产二进制；产物经打包生成，应用方式分单族接线与安装包两种。
+
+**应用单个补丁族**（幂等、marker 防重入；不改 SDK 安装树）：
 
 ```bash
 # TransformReduce 等价手术（物化补丁源树）
@@ -73,6 +80,64 @@ python3 patches/cccl-iota-diff/patch_cccl_iota_diff.py <staged-cccl树>/cuda/__f
 ```
 
 各族详细步骤：`patches/README.md`。
+
+**打包 `.run` 安装包**（在已验证的 `sdk-<版本>` 分支上；`VERSION` 与 `SDK_VERSION`
+为 fail-fast 输入——含占位标识拒绝打包）：
+
+```bash
+SDK_VERSION=3.10.2.6 bash scripts/pack.sh
+# → dist/mars-hpcc-sdk-patches-<VERSION>-hpcc<SDK_VERSION>-x86_64.run（+ .sha256）
+```
+
+**安装 / 卸载**（安装根 `/opt/hpcc-patches`；环境经 `/etc/profile.d/hpcc-patches.sh`
+受管标记块接线——不动 `~/.bashrc`；卸载以清单驱动、无残留）：
+
+```bash
+sudo bash mars-hpcc-sdk-patches-<VERSION>-hpcc<SDK_VERSION>-x86_64.run   # 安装
+source /etc/profile.d/hpcc-patches.sh                                    # 激活环境
+sudo /opt/hpcc-patches/uninstall.sh                                      # 纯净卸载
+```
+
+安装包内 `env.sh` 导出 `HPCC_PATCHES_HOME=/opt/hpcc-patches`，并把
+`$HPCC_PATCHES_HOME/include` 前置到 `CPLUS_INCLUDE_PATH`/`CPATH`、
+`$HPCC_PATCHES_HOME/standin` 前置到 `PYTHONPATH`——消费项目源码零改动即拿到兼容头
+与替身层。
+
+## 目录结构
+
+仓库布局（权威源；`dist/` 为打包产物，不入库）：
+
+```text
+mars-hpcc-sdk-patches/
+├── patches/            # 补丁族（一族一目录，各含 README.md）
+│   ├── cccl-iota-diff/         # staged CCCL __int128 补丁（GAPS #7）
+│   ├── cccl-transform-reduce/  # hcCUB TransformReduce 等价手术（GAPS #10）
+│   ├── cuda-bindings-standin/  # cuda.bindings 平台替身
+│   ├── mars-compat-headers/    # hc 执行策略别名 + <cuda/cmath>（GAPS #14）
+│   └── rmm-cccl-decl-shim/     # CCCL 3.6 声明 shim
+├── recipes/            # 跨版本构建侧规避（markdown，无代码）
+├── probes/             # 边界定界探针 + 回归门禁
+├── include/            # 安装态兼容头（镜像到 /opt/hpcc-patches/include）
+├── standin/            # 安装态平台替身（→ PYTHONPATH）
+├── scripts/
+│   ├── pack.sh         # .run 打包器（VERSION + SDK_VERSION fail-fast）
+│   └── templates/      # install.sh / uninstall.sh / preflight.sh / env.sh
+├── GAPS.md             # 四态缺口台账（与平台技能互链）
+├── AGENTS.md           # 维护约定
+└── VERSION             # 补丁包版本（如 0.2.0）
+```
+
+安装态布局 `/opt/hpcc-patches`（payload + 安装器生成文件）：
+
+```text
+/opt/hpcc-patches/
+├── include/            # 兼容头（→ CPLUS_INCLUDE_PATH / CPATH）
+├── standin/            # 平台替身（→ PYTHONPATH）
+├── patches/  recipes/  probes/   # 源资产（供单族应用 / 参考）
+├── install-manifest.txt          # 生成；卸载逐行据此处理
+├── uninstall.sh  preflight.sh  env.sh
+└── ...
+```
 
 # 6. 验证
 
@@ -106,8 +171,12 @@ export CPLUS_INCLUDE_PATH="$REPO/patches/mars-compat-headers:$CPLUS_INCLUDE_PATH
 
 # 9. Release 情况
 
-`main` 为开发线，暂无 Release。补丁真机验证完成后冻结到 `sdk-<版本>` 分支 + 同名
-tag + Release（命名约定见 AGENTS.md §2）。
+`main` 为开发线。补丁真机验证完成后冻结到 `sdk-<版本>` 分支 + 同名 tag + Release
+（命名约定见 AGENTS.md §2）。
+
+| Tag | 补丁包 | 资产 |
+|---|---|---|
+| `sdk-3.10.2.6` | 0.2.0 | `mars-hpcc-sdk-patches-0.2.0-hpcc3.10.2.6-x86_64.run` + `.sha256`（GitHub + Gitee） |
 
 # 免责声明
 
