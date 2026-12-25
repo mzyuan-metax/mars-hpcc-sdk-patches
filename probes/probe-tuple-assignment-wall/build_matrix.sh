@@ -41,3 +41,22 @@ echo ""
 run_compiler "g++（基线对照，SDK thrust 头）" "g++"
 echo ""
 echo "=== 判读：htcc REJECT 而 g++ OK 的格 = 代际墙触发点（GAPS #9 定界）==="
+
+echo ""
+echo "--- [W-GV 同构格] wgv_analog.cpp（值参 tuple vs zip-ref 转换）---"
+if [ -n "$HTCC" ]; then
+  if "$HTCC" -std=c++17 -I"$INC_SDK" "$HERE/src/wgv_analog.cpp" -c -o "$HERE/wgv.o" 2>"$HERE/err_wgv.log"; then
+    echo "  [OK] htcc：zip-ref -> 值参 tuple 转换通过（W-GV 类不触发）"
+  else
+    reason=$(grep -m1 -iE "error|no known conversion|cannot" "$HERE/err_wgv.log" 2>/dev/null | head -1 | cut -c1-100)
+    echo "  [REJECT] htcc：W-GV 类转换缺陷复现 ← ${reason:-编译失败}"
+  fi
+  rm -f "$HERE/wgv.o" "$HERE/err_wgv.log"
+fi
+if command -v g++ >/dev/null 2>&1; then
+  if g++ -std=c++17 -I"$INC_SDK" "$HERE/src/wgv_analog.cpp" -c -o /dev/null 2>/dev/null; then
+    echo "  [OK] g++：转换通过（基线）"
+  else
+    echo "  [REJECT] g++：转换失败（基线异常——SDK 头自身问题）"
+  fi
+fi
