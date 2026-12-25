@@ -4,10 +4,11 @@
 
 - **定位**：Mars HTHPCC SDK 边界修复与补丁库（自研基础设施仓，非移植仓——无上游源码树）。
 - **目标栈**：Mars HTHPCC；当前 SDK 版本线 **3.10.2.6**（真机 Mars GPU 实证环境）。
-- **组织方式**：**main 开发线，目录不带 SDK 版本**（`patches/<补丁族>/` 平铺）——
-  版本维度由 git 承载：补丁真机验证完成后切 **SDK 版本分支**（`sdk-<SDK版本>`）+
-  同名 tag + Release；版本分支冻结（只修 bug 不新增）。厂商平台级更新（新 SDK）后
-  探针套件重跑、缺口重新定界，旧结论不自动外推。
+- **组织方式**：**main 开发线，目录不带 SDK 版本**（`patches/<补丁族>/` 平铺）。
+  **sdk-patches 有独立版本号**（`VERSION` 文件 `0.x.0`，单一递增线，跨 SDK 连续，与 SDK
+  版本解耦）；版本维度由 git 承载：`sdk-<SDK版本>` 分支 = 该 SDK 的**集成线**（只收该 SDK
+  补丁，发布合并入此），发布打 **`v0.x.0`** tag（纯小版本号）。厂商平台级更新（新 SDK）后
+  建新 `sdk-<新版本>` 分支 + main 转向它、探针套件重跑、缺口重新定界，旧结论不自动外推。
 - **与平台技能的关系**：缺口台账单一事实源在 `GAPS.md` 与 5 个平台技能「待验证 / 已知缺口」节
   （dev-cpp / dev-libraries / dev-frameworks / dev-overview / gpu-specs）；本仓收**资产**
   （补丁/探针/配方），技能收**结论**，双向互链。
@@ -20,7 +21,7 @@
 - **dsh 共享副本**：`mars-hpcc-agents/dsh/mars-hpcc-sdk-patches/`（会话直接读写；
   与权威源双写，以本仓为准）。
 
-## 2. 补丁组织规范与版本切割流程
+## 2. 补丁组织规范与发布流程
 
 1. 一族一目录：`patches/<族名>/`（main 开发线平铺），目录内必含 `README.md`
    （目标缺口 / 应用方法 / 验证记录 / 来源项目与提交）；
@@ -30,13 +31,21 @@
    不注入 SDK 安装树（apply 由消费项目构建系统接线）；
 4. 跨版本通用的构建侧规避进 `recipes/`（不绑版本目录）。
 
-**版本切割流程（验证完成 → 发布）**：
+**发布流程（增量式，验证完成 → 发布；同一 SDK 线内可多次）**：
 
-1. 前置：族内补丁全部真机验证通过（验证记录入族 README）+ 探针套件在目标 SDK 上重跑；
-2. 从 main 切 `sdk-<SDK版本>` 分支（如 `sdk-3.10.2.6`）+ 同名 tag（tag 是版本允许出现处）；
-3. Release：标题 = tag 名；正文 ≤3 句、零版本号、零厂商标识；
-4. 版本分支冻结：只修 bug 不新增补丁族；main 继续开发下一版本线；
-5. 产物命名卫生：tag/Release 不含 `none/empty/tbd` 等占位标识（§3 门禁 `--names`）。
+1. 前置：本轮补丁全部真机验证通过（验证记录入族 README）+ 探针套件在目标 SDK 上重跑；
+2. bump `VERSION`（`0.x.0` 递增，sdk-patches 独立版本线）；
+3. `SDK_VERSION=<SDK版本> bash scripts/pack.sh` 出 `.run`（名编码版本+SDK：
+   `mars-hpcc-sdk-patches-0.x.0-hpcc<SDK版本>-x86_64.run`）；
+4. 打 tag **`v0.x.0`**（纯小版本号，消费方面向标识；tag 是版本允许出现处）；
+5. Release（GitHub + Gitee）：标题 = tag 名；正文 ≤3 句、零版本号、零厂商标识；
+   资产 = `.run` + `.sha256`；
+6. 合并到当前 `sdk-<SDK版本>` 分支 + main；
+7. **消费方按小版本号引用**（「install hpcc-sdk-patches 0.x.0」即可运行，无需等
+   `sdk-<版本>` 分支整体发布）；族 README / GAPS 记录「fixed in 0.x.0」；
+8. 产物命名卫生：tag/Release 不含 `none/empty/tbd` 等占位标识（§3 门禁 `--names`）。
+
+**新 SDK 版本**：验证后建新 `sdk-<新版本>` 分支、main 转向它；版本号继续递增（跨 SDK 连续）。
 
 ## 3. 应用与验证流程（实证闸）
 

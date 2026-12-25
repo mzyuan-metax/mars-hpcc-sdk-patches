@@ -14,10 +14,14 @@ tag + Release。厂商平台级更新（新 SDK）触发探针套件重跑——
 
 ## 版本
 
-| 分支 | 状态 | 说明 |
+sdk-patches 有**独立版本号**（`0.x.0`，`VERSION` 文件），与 SDK 版本解耦。每次发布将
+补丁版本与 SDK 版本配对；`.run` 名编码两者（`mars-hpcc-sdk-patches-0.x.0-hpcc<SDK>-x86_64.run`）。
+
+| 引用 | 类型 | 说明 |
 |---|---|---|
-| `main` | 🔄 开发线 | 补丁族平铺；探针 + 配方；验证完成后切版本 |
-| `sdk-3.10.2.6` | ✅ 冻结 · **0.2.0** | 真机验证；以自解压 `.run` 安装包发布 → `/opt/hpcc-patches`；每个验证过的 SDK 版本线一个分支 |
+| `main` | 开发线 | 补丁族平铺；探针 + 配方 |
+| `sdk-<版本>` | SDK 集成线 | 每个验证过的 SDK 线一个；接收合并的发布（当前 `sdk-3.10.2.6`） |
+| `v0.x.0` | 发布 tag | 每轮验证过的补丁集；消费方面向引用（当前 `v0.2.0`） |
 
 # 2. 特性
 
@@ -171,12 +175,13 @@ export CPLUS_INCLUDE_PATH="$REPO/patches/mars-compat-headers:$CPLUS_INCLUDE_PATH
 
 # 9. Release 情况
 
-`main` 为开发线。补丁真机验证完成后冻结到 `sdk-<版本>` 分支 + 同名 tag + Release
-（命名约定见 AGENTS.md §2）。
+发布为**增量式**：一轮验证过的补丁集 bump `VERSION`、打包 `.run`、打 tag `v0.x.0`
+（消费方面向引用）。每次发布合并到当前 `sdk-<版本>` 分支与 `main`。消费方直接按补丁
+版本引用（「install hpcc-sdk-patches 0.x.0」），无需等 SDK 分支整体发布。
 
-| Tag | 补丁包 | 资产 |
-|---|---|---|
-| `sdk-3.10.2.6` | 0.2.0 | `mars-hpcc-sdk-patches-0.2.0-hpcc3.10.2.6-x86_64.run` + `.sha256`（GitHub + Gitee） |
+| Tag | 补丁包 | SDK | 资产 |
+|---|---|---|---|
+| `v0.2.0` | 0.2.0 | 3.10.2.6 | `mars-hpcc-sdk-patches-0.2.0-hpcc3.10.2.6-x86_64.run` + `.sha256`（GitHub + Gitee） |
 
 # 免责声明
 

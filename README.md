@@ -18,10 +18,15 @@ never carried over.
 
 ## Versions
 
-| Branch | Status | Notes |
+sdk-patches carries its **own version number** (`0.x.0`, the `VERSION` file) independent
+of the SDK. Each release pairs a patch version with an SDK version; the `.run` name
+encodes both (`mars-hpcc-sdk-patches-0.x.0-hpcc<SDK>-x86_64.run`).
+
+| Reference | Type | Notes |
 |---|---|---|
-| `main` | 🔄 development | patch families flat; probes + recipes; version-cut from verified state |
-| `sdk-3.10.2.6` | ✅ frozen · **0.2.0** | real-card verified; shipped as a self-extracting `.run` installer → `/opt/hpcc-patches`; one branch per verified SDK version line |
+| `main` | development line | patch families flat; probes + recipes |
+| `sdk-<version>` | SDK integration line | one per verified SDK line; receives merged releases (current: `sdk-3.10.2.6`) |
+| `v0.x.0` | release tag | each tested patch set; the consumer-facing reference (current: `v0.2.0`) |
 
 # 2. Features
 
@@ -190,12 +195,14 @@ export CPLUS_INCLUDE_PATH="$REPO/patches/mars-compat-headers:$CPLUS_INCLUDE_PATH
 
 # 9. Releases
 
-`main` is the development line. A verified patch set is frozen onto an `sdk-<version>`
-branch with a matching tag and release (naming conventions in AGENTS.md §2).
+Releases are **incremental**: a tested patch set bumps `VERSION`, packages a `.run`, and
+is tagged `v0.x.0` (the consumer-facing reference). Each release merges into the current
+`sdk-<version>` branch and `main`. Consumers reference a patch version directly
+("install hpcc-sdk-patches 0.x.0") without waiting for an SDK branch to complete.
 
-| Tag | Package | Assets |
-|---|---|---|
-| `sdk-3.10.2.6` | 0.2.0 | `mars-hpcc-sdk-patches-0.2.0-hpcc3.10.2.6-x86_64.run` + `.sha256` (GitHub + Gitee) |
+| Tag | Package | SDK | Assets |
+|---|---|---|---|
+| `v0.2.0` | 0.2.0 | 3.10.2.6 | `mars-hpcc-sdk-patches-0.2.0-hpcc3.10.2.6-x86_64.run` + `.sha256` (GitHub + Gitee) |
 
 # Disclaimer / 免责声明
 
