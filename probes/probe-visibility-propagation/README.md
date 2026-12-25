@@ -12,34 +12,32 @@ bash build_compare.sh   # 同一源码 g++ vs htcc 编译，对比 nm -D 导出�
 
 ## 真机取证（2026-12-25，HPCC SDK 环境）
 
-| 编译器 | `-fvisibility=hidden` 下 `probe_exported_*` 导出数 | 结论 |
-|---|---|---|
-| g++（基线） | 2（`T` DEFAULT） | 传播正确 |
-| htcc | **2（`T` DEFAULT）** | **本最小复现未重现缺口** |
+| 格 | 上下文 | htcc | g++ |
+|---|---|---|---|
+| host 格 | `-fvisibility=hidden` + 单一 `visibility("default")` 导出宏（host-only `.so`） | **2 符号导出（`T`）** | 2 符号导出 |
+| CUDA 路径格 | `.cu`（含 `__global__` kernel）经 htcc + `-fvisibility=hidden -shared` | **导出符号可见（1 个）** | n/a |
 
-**诚实定界结论**：host-only 最小复现（`-fvisibility=hidden` + 单一
-`__attribute__((visibility("default")))` 导出宏）**未重现** cudf P86 缺口——htcc 在该
-形态下正确传播 visibility。**缺口真实触发条件比本复现更具体**，候选差异（待深挖）：
+**诚实定界结论**：**host-only 与最小 CUDA 路径复现均不触发缺口**——htcc 在两路径下都正确
+传播 visibility（导出符号 `T` 可见）。cudf P86 缺口**未重现**。P86 真实触发器比最小复现更
+具体，候选差异（待深挖）：
 
-1. **CUDA 编译路径**：P86 发生在 `.cu` / CUDA target 经 htcc 设备编译链，而非 host-only
-   `.cpp`——device 编译前端的 visibility 处理可能不同；
-2. **CMake target 级组合**：`CXX_VISIBILITY_PRESET` + `CUDA_VISIBILITY_PRESET` 同时 hidden、
-   `-fvisibility-inlines-hidden`、或 LTO/PIC 交互；
-3. **导出宏真实形态**：`CUDF_EXPORT` 可能是复合宏（条件展开 / `__declspec` 分支），
-   非单一 visibility attribute。
+1. **cudf CMake 双 preset 组合**：`CXX_VISIBILITY_PRESET hidden` + `CUDA_VISIBILITY_PRESET
+   hidden` 同时设置（本探针仅单 `-fvisibility=hidden`）；
+2. **CUDF_EXPORT 宏真实结构**：复合宏（条件展开 / namespace 宏嵌套），非单一 visibility attribute；
+3. **cudf 构建上下文**：LTO / PIC / 特定 target 属性交互。
 
-**状态**：缺口**保留**（P86/W-C5 为真机实证事实），但本探针界定「host-only 单 attribute
-形态不触发」——转支持判定须以 CUDA 路径或 P86 原始 CMake 组合复现为准，不得据本探针
-单侧结论关闭缺口。
+**状态**：缺口**保留**（P86/W-C5 为真机实证事实：导出符号 2057→3826），但 host + 最小 CUDA
+路径均不触发——根因收窄至 **cudf 特定 CMake 配置**；`recipes/htcc-visibility-preset-fix.md`
+（preset default）仍是有效规避。**转支持判定须以 P86 原始 CMake target 配置复现为准**，
+不得据本探针单侧结论关闭缺口。
 
 ## 下一步（转支持/根因深挖路径）
 
-- 扩展探针至 CUDA 路径：加一个 `.cu` target（最小 device kernel + host 导出函数），
-  经 htcc CUDA 编译链编译，对比 `nm -D`；
-- 或取 cudf P86 原始 CMake target 配置最小化复现（保留 VISIBILITY_PRESET + CUDF_EXPORT
-  宏结构，剥离其余依赖）；
+- ~~扩展探针至 CUDA 路径~~（**已完成**：最小 `.cu` 格亦正确传播——CUDA 路径非触发器）；
+- 取 cudf P86 原始 CMake target 配置最小化复现（保留 CXX+CUDA 双 VISIBILITY_PRESET +
+  CUDF_EXPORT 宏结构，剥离其余依赖）——这是剩余的唯一候选触发面；
 - 复现成立 → 验证 `recipes/htcc-visibility-preset-fix.md`（preset default）修复有效 →
-  GAPS.md #8 转支持；不成立 → 修订缺口描述（触发面收窄至 CUDA 路径）。
+  GAPS.md #8 转支持；不成立 → 修订缺口描述（触发面收窄至 CMake 双 preset / 宏结构）。
 
 ## 版本口径
 

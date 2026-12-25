@@ -51,3 +51,27 @@ else
 fi
 echo ""
 echo "=== 完成。清理中间产物请删除 lib_*.so / build_*.err ==="
+
+echo ""
+echo "--- [#8 CUDA 路径格] cuda_path_cell.cu（htcc .cu + hidden preset）---"
+HTCC_C="${HTCC:-}"
+if [ -z "$HTCC_C" ]; then
+  for c in htcc /opt/hpcc/htgpu_llvm/bin/htcc; do
+    if command -v "$c" >/dev/null 2>&1 || [ -x "$c" ]; then HTCC_C="$c"; break; fi
+  done
+fi
+if [ -n "$HTCC_C" ]; then
+  if "$HTCC_C" -std=c++17 -fvisibility=hidden -shared -fPIC "$HERE/src/cuda_path_cell.cu" -o "$HERE/lib_cuda.so" 2>"$HERE/err_cuda.log"; then
+    n=$(nm -D "$HERE/lib_cuda.so" 2>/dev/null | grep -c "cuda_path_exported")
+    if [ "$n" -ge 1 ]; then
+      echo "  [OK] CUDA 路径导出符号可见（$n 个）——CUDA 路径亦正确传播"
+    else
+      echo "  [REJECT] CUDA 路径导出符号隐藏（P86 复现：htcc CUDA 路径不传播 visibility）"
+    fi
+  else
+    echo "  [编译失败] CUDA 路径格（记录为定界）："; head -2 "$HERE/err_cuda.log" | sed 's/^/    /'
+  fi
+  rm -f "$HERE/lib_cuda.so" "$HERE/err_cuda.log"
+else
+  echo "  htcc 不可用，跳过 CUDA 路径格"
+fi
