@@ -16,6 +16,11 @@
    **缺口消失自动告警「转支持」**（flagtree `diag_transpose_gap.py` 先例：
    xfail 跟踪 + 缺口消失告警，转支持后同步 GAPS.md 与项目 PORT-HISTORY）。
 
+> **元发现（2026-12-25 多探针一致）**：本仓多项 SDK 缺口（int128 / tuple / visibility）**均非
+> 最小独立复现可触发**——缺口是**上下文依赖**的（需实际库头文件实例化链 / 特定消费模式），
+> 非「原语级不支持」。最小复现探针的价值 = 定界收窄（排除朴素假设）+ 对照基线；**回归门禁
+> 须用实际库上下文（或原项目构建），不得以最小复现不触发判定缺口消失**。
+
 ## 纪律
 
 - 探针必须可在干净环境一键复现（入口脚本 + 依赖注明）；
@@ -30,6 +35,7 @@
 | `probe-visibility-propagation/` | #8 htcc visibility 传播 | 最小共享库：hidden preset × namespace 导出宏 × g++/htcc 对比 | ✅ 已建 + 真机取证（**host-only 复现不触发**——定界收窄，真实触发待 CUDA 路径深挖；见包内 README） |
 | `probe-int128-expr-matrix/` | #7 htcc __int128 表达式 | 5 格上下文矩阵（类型/运算/转换/迭代器差值/模板实例化）+ 设备格 × htcc/g++ 对照 | ✅ 已建 + 真机取证（**孤立 int128 全格不触发**——定界收窄，真实触发依赖库头实例化链；见包内 README） |
 | `probe-asm-constraint-matrix/` | #6 htcc asm 约束面 | r/l/h/f/d × 32/64 位逐格编译定界 | ✅ 已建 + 真机取证（**仅 `r` 识别，l/h/f/d 全拒**——GAPS #6 确认+扩展；指令层噪声独立轴；见包内 README） |
+| `probe-tuple-assignment-wall/` | #9 hcThrust tuple 墙 | 4 格 tuple 操作（构造/operator=/zip/traits）× htcc/g++ 对照 | ✅ 已建 + 真机取证（**最小 tuple 操作不触发**——定界收窄，真实触发依赖复杂实例化链；见包内 README） |
 
 ## 计划探针（按 GAPS.md 优先级）
 
@@ -37,4 +43,3 @@
 |---|---|---|---|
 | `probe-visibility-propagation/`（CUDA 路径扩展） | #8 真实触发面 | `.cu` target 经 htcc 设备编译链 + P86 原始 CMake 组合最小化 | 待建（host-only 已定界不触发） |
 | `probe-bf16-tlsum/` | #2 hcTriton bf16 tl.sum | 最小 Triton kernel（bf16 vs fp16 对照） | 待建（fp32 累加规避配方已就位） |
-| `probe-tuple-assignment-wall/` | #9 hcThrust tuple 墙 | member operator= 赋值族最小 TU 定界复验 | 待建 |
