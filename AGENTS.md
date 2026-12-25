@@ -11,6 +11,14 @@
 - **与平台技能的关系**：缺口台账单一事实源在 `GAPS.md` 与 5 个平台技能「待验证 / 已知缺口」节
   （dev-cpp / dev-libraries / dev-frameworks / dev-overview / gpu-specs）；本仓收**资产**
   （补丁/探针/配方），技能收**结论**，双向互链。
+- **安装约定（用户约定）**：补丁编译安装目录 **`/opt/hpcc-patches`**——项目使用此路径；
+  封装 `.run` 发布（`scripts/pack.sh`，`SDK_VERSION` 注入、fail-fast、占位标识门禁）、
+  内置 `uninstall.sh` 纯净卸载（manifest + `/etc/profile.d/hpcc-patches.sh` 标记块）、
+  `preflight.sh` 驱动/SDK 前置检查；安装态布局 `include/`（兼容头）+ `standin/`
+  （cuda.bindings 替身）+ `env.sh`。约定全文：`mars-hpcc-dev-overview`
+  `references/binary-package-install.md`。
+- **dsh 共享副本**：`mars-hpcc-agents/dsh/mars-hpcc-sdk-patches/`（会话直接读写；
+  与权威源双写，以本仓为准）。
 
 ## 2. 补丁组织规范与版本切割流程
 
