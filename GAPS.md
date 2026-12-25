@@ -13,7 +13,7 @@
 | 4 | `torch.einsum` 3D 无批操作数 hpcc 后端结果错误 | htPyTorch lowering | ② | 测试参考改 matmul/bmm | block-sparse-attn | dev-frameworks | ⏳（1/2） |
 | 5 | hcTriton pow/gelu 融合 CompilationError | codegen | ② | kernel 改写（纯 matmul 路径可用） | xformers | offline-build | ⏳ |
 | 6 | htcc 内联汇编约束面仅 32 位整型（无 `l` 约束） | 编译器本体 | ③ | memcpy / C++ 重解释 / 内建替代（跨项目计数 3） | flash-moba / apex / autodock-gpu | dev-cpp | ✅ 定界 |
-| 7 | htcc 设备端不支持 `__int128` 运算表达式 | 编译器本体 | ③ | staged CCCL 补丁（`patches/cccl-iota-diff/`）+ `__HPCCCC__` 门控 + 类型精确 trap | cuml / cudf（2/2） | dev-cpp | ✅ 规避落地 |
+| 7 | htcc 设备端不支持 `__int128` 运算表达式 | 编译器本体 | ③ | staged CCCL 补丁（`patches/cccl-iota-diff/`）+ `__HPCCCC__` 门控 + 类型精确 trap | cuml / cudf（2/2） | dev-cpp | ⚠️ 定界收窄：孤立 int128 表达式（host 全格+设备格）**不触发**（探针实证）——真实触发依赖 CCCL/hc_cub 库头实例化链；iota-diff 补丁仍有效规避；根因归属待修订 |
 | 8 | htcc 不传播 `VISIBILITY_PRESET hidden` + namespace 导出宏 | 编译器本体 | ③ | CMake preset 改 default（`recipes/htcc-visibility-preset-fix.md`） | cudf / cuml（2/2） | dev-cpp | ⚠️ 定界收窄：host-only 单 attribute 复现**不触发**（探针实证 htcc 正确传播）；真实触发待 CUDA 路径/P86 原始 CMake 组合深挖 |
 | 9 | hcThrust↔`cuda::std::tuple` 代际二体性墙（87/191 TU） | 库代际 | ①/② | 消费侧手术（路径 A/B）；供应商升级 CCCL 3.x 呈报在案（路径 C 一次性解锁） | cugraph / cudf | dev-libraries | ⏳（已呈报） |
 | 10 | hcCUB `TransformReduce` 代际缺口（含 TopK/Find/MergePairs 同族） | 库代际 | ① | 等价手术包 `patches/cccl-transform-reduce/`（Reduce + transform-iterator） | cugraph / cudf | dev-libraries | ✅ 手术包入仓 |
