@@ -8,7 +8,7 @@
 | # | 缺口 | 层 | 类 | 规避 / 等价实现 | 来源项目 | 技能台账 | 状态 |
 |---|---|---|---|---|---|---|---|
 | 1 | hcTriton `hpcc.shfl.sync` op 未注册（MLIR→LLIR 翻译层） | codegen | ② | 路线选择规避（recurrent / 包内等价 kernel）；触发边界矩阵测绘中 | flash-kda / flash-linear-attention（跨项目 2/2） | dev-cpp | ⏳ |
-| 2 | hcTriton bf16 tile 级 `tl.sum` lowering 缺口（`unrealized_conversion_cast i16→bf16`） | codegen | ② | `tl.sum(x.to(tl.float32))` fp32 累加 | flash-prefill | dev-frameworks | ⏳ |
+| 2 | hcTriton bf16 tile 级 `tl.sum` lowering 缺口（`unrealized_conversion_cast i16→bf16`） | codegen | ② | `tl.sum(x.to(tl.float32))` fp32 累加 | flash-prefill | dev-frameworks | ✅ 探针复现（bf16 败于 MLIR→LLIR / fp16 正常 / fp32 累加规避有效；最小复现即触发——与库上下文依赖项不同） |
 | 3 | hcTriton `tl.trans` 独立 store 结果错乱（操作数路径正常） | codegen | ② | `tl.dot(a, tl.trans(b))` 操作数路径；xfail + 诊断脚本跟踪 | flagtree | dev-frameworks | ⏳ |
 | 4 | `torch.einsum` 3D 无批操作数 hpcc 后端结果错误 | htPyTorch lowering | ② | 测试参考改 matmul/bmm | block-sparse-attn | dev-frameworks | ⏳（1/2） |
 | 5 | hcTriton pow/gelu 融合 CompilationError | codegen | ② | kernel 改写（纯 matmul 路径可用） | xformers | offline-build | ⏳ |

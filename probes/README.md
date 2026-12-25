@@ -36,10 +36,10 @@
 | `probe-int128-expr-matrix/` | #7 htcc __int128 表达式 | 5 格上下文矩阵（类型/运算/转换/迭代器差值/模板实例化）+ 设备格 × htcc/g++ 对照 | ✅ 已建 + 真机取证（**孤立 int128 全格不触发**——定界收窄，真实触发依赖库头实例化链；见包内 README） |
 | `probe-asm-constraint-matrix/` | #6 htcc asm 约束面 | r/l/h/f/d × 32/64 位逐格编译定界 | ✅ 已建 + 真机取证（**仅 `r` 识别，l/h/f/d 全拒**——GAPS #6 确认+扩展；指令层噪声独立轴；见包内 README） |
 | `probe-tuple-assignment-wall/` | #9 hcThrust tuple 墙 | 4 格 tuple 操作（构造/operator=/zip/traits）× htcc/g++ 对照 | ✅ 已建 + 真机取证（**最小 tuple 操作不触发**——定界收窄，真实触发依赖复杂实例化链；见包内 README） |
+| `probe-bf16-tlsum/` | #2 hcTriton bf16 tl.sum | 最小 Triton kernel（bf16 vs fp16 vs fp32 累加规避） | ✅ 已建 + 真机取证（**缺口复现**——bf16 败于 MLIR→LLIR、fp16 正常、规避有效；最小复现即触发；可作回归门禁） |
 
 ## 计划探针（按 GAPS.md 优先级）
 
 | 探针 | 对应缺口 | 形态 | 状态 |
 |---|---|---|---|
 | `probe-visibility-propagation/`（CUDA 路径扩展） | #8 真实触发面 | `.cu` target 经 htcc 设备编译链 + P86 原始 CMake 组合最小化 | 待建（host-only 已定界不触发） |
-| `probe-bf16-tlsum/` | #2 hcTriton bf16 tl.sum | 最小 Triton kernel（bf16 vs fp16 对照） | 待建（fp32 累加规避配方已就位） |
