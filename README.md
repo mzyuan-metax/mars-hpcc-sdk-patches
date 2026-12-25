@@ -1,42 +1,131 @@
+[中文版](README_CN.md)
+
 # mars-hpcc-sdk-patches
 
-Mars HTHPCC SDK 边界修复与补丁库：对 SDK 组件（htcc 编译器 / hcThrust / hcCUB /
-hcTriton / hc_runtime）的已知缺口，沉淀**边界定界探针、等价手术、头文件级兼容补丁**。
-**按 SDK 版本组织**——每个 SDK 版本一个目录，升级时新增版本目录，旧目录冻结。
+# 1. Overview
 
-## 定位
+Boundary-repair patch library for the Mars HTHPCC SDK: minimal-reproduction probes,
+equivalent surgeries, and header-level compatibility patches for known gaps in SDK
+components (htcc compiler, hcThrust, hcCUB, hcTriton, hc_runtime). The SDK ships as
+binaries without source, so this repository never patches the SDK itself — it develops
+**module support around the gap** (header overrides, staged template-library patches,
+build-side gating) and keeps black-box boundary evidence.
 
-SDK 无源码可迭代，本仓不修 SDK 本体，只做三件事：
+Work happens on `main`; after real-card verification a patch set is frozen onto an
+SDK-version branch (`sdk-<version>`) with a matching tag and Release. Vendor
+platform-level updates (new SDK) trigger probe-suite re-runs — stale conclusions are
+never carried over.
 
-| 类 | 缺口性质 | 本仓动作 | 示例 |
-|---|---|---|---|
-| ① | 头文件级可修（模板库以头文件发行，如 hcThrust/hcCUB/CCCL） | 头文件补丁 + 幂等 apply 脚本 | TransformReduce 等价手术、CCCL iota-diff、mars-compat 覆盖头 |
-| ② | 自研源码线可修（triton-mars / llvm-mars 树） | 探针定界 + 修复落各自源码树，本仓收指针与验证记录 | hcTriton codegen 缺口 |
-| ③ | 硬件/内核/发行面（补丁仓修不了） | 诚实定界 + 门控配方，不产补丁 | cuFile/GDS 死路、FP8/FP4 硬件缺失 |
+## Versions
 
-## 目录结构
+| Branch | Status | Notes |
+|---|---|---|
+| `main` | 🔄 development | patch families flat; probes + recipes; version-cut from verified state |
+| `sdk-<version>` | planned | cut after real-card verification; frozen; one per verified SDK version line |
 
+# 2. Features
+
+**Patch families (5, all real-card verified at intake):**
+
+- `cccl-transform-reduce` — equivalent-surgery package for the hcCUB
+  `DeviceReduce::TransformReduce` generational gap (nested transform iterator +
+  `Reduce`; real-card e2e closed loop);
+- `cccl-iota-diff` — staged CCCL one-line patch for the htcc `__int128` expression
+  gap (`counting_iterator::difference_type` fallback);
+- `mars-compat-headers` — include-path-first override headers aliasing the hc
+  execution-policy backend to the NVIDIA namespace names (zero consumer changes);
+- `rmm-cccl-decl-shim` — CCCL 3.6 declaration-level compat shim;
+- `cuda-bindings-standin` — platform stand-in for `cuda.bindings` driver/runtime.
+
+**Probes:** boundary-delineation probes with a regression gate — a gap disappearing
+auto-alerts "convert to supported" (xfail tracking precedent).
+
+**Recipes:** cross-version build-side workarounds (htcc visibility preset fix,
+int128 three-layer workaround, bf16 `tl.sum` fp32 accumulation, FP8/FP4 honest
+hardware gating).
+
+**Not in scope (honest dead ends, gating only):** cuFile/GDS storage direct-read
+(vendor kernel module, non-portable), FP8/FP4 hardware execution units (software
+semantic paths only), hcFaiss SDK distribution channel (vendor package + our adapted
+CPU-route version both exist; channel confirmation tracked separately).
+
+# 3. Functionality
+
+- Apply a patch family from a consuming project's build system (idempotent, marker
+  guarded; the SDK install tree is never modified);
+- Delineate a new gap: minimal reproduction → boundary matrix → real-card evidence →
+  regression probe;
+- Track gap status in [GAPS.md](GAPS.md) (four-state ledger: supported / unsupported
+  with concrete cause / tentatively-unsupported / convert-to-supported), cross-linked
+  with the platform skills' known-gap queues;
+- Gap inventory at intake: 13 ledger items across three fixability classes —
+  header-level fixable / self-maintained source-line fixable / dead-end gating.
+
+# 4. Prompt
+
+```text
+Read GAPS.md and patches/README.md. Apply patch family <family> to the consuming
+project's staged dependency tree, run its verification script on the real-card
+machine, and record the result in the family README's verification section.
+Respect the GPU release discipline (deploy → occupy → test → release).
 ```
-patches/<SDK版本>/<补丁族>/    # 版本化补丁库：一族一目录，含 README + apply 脚本 + 验证记录
-probes/<SDK版本>/              # 最小复现 / 边界定界探针（真卡取证 + 回归门）
-recipes/                       # 等价实现与构建侧规避配方（跨版本通用）
-GAPS.md                        # 平台缺口台账（跨版本，四态口径，与平台技能缺口队列互链）
+
+Full conventions: [AGENTS.md](AGENTS.md).
+
+# 5. Build
+
+This repository ships no binaries; "build" = applying a patch family in a consuming
+project:
+
+```bash
+# TransformReduce equivalent surgery (materialize a patched source tree)
+./patches/cccl-transform-reduce/apply_surgery.sh <dependency-source-tree> <output-tree>
+
+# staged CCCL int128 patch (idempotent, marker-guarded)
+python3 patches/cccl-iota-diff/patch_cccl_iota_diff.py <staged-cccl-tree>/cuda/__fwd/iterator.h
 ```
 
-## 使用
+Detailed steps per family: `patches/README.md`.
 
-- 每个补丁族自带 `README`（目标缺口 / 应用方法 / 验证记录 / 来源项目）与 apply 脚本
-  （幂等、marker 防重入）；版本索引见 `patches/<SDK版本>/README.md`。
-- 探针协议：最小复现 → 边界定界矩阵 → 真卡取证 → 回归门禁（**缺口消失自动告警转支持**）。
-- 缺口全貌与可修复性分类见 [GAPS.md](GAPS.md)。
+# 6. Verify
 
-## 红线与审计
+```bash
+# real-card e2e for the surgery package (queue-aware runner scripts)
+TREE=<output-tree> ./patches/cccl-transform-reduce/build_e2e.sh all
+./patches/cccl-transform-reduce/run_e2e.sh all
 
-- 全树过 `mars-hpcc-audit` 门禁（禁串 / GPU 型号 / README SDK 版本号 / 运维信息）；
-- commit / release notes 零版本号；SDK 版本只由版本目录名与 AGENTS.md 承载；
-- 一切补丁入仓前须真机验证（实证闸）；未验证猜想只能进 GAPS.md「待验证」区。
+# regression probe: gap-present check (auto-alerts on convert-to-supported)
+python3 probes/probe-tltrans-store/diag_transpose_gap.py
 
-## Disclaimer / 免责声明
+# release discipline: ht-smi | tail -12  →  no process found
+```
+
+# 7. Run (Demo)
+
+A consuming project wires `mars-compat-headers` first on the include path so the
+NVIDIA-named execution policies resolve to the hc backend with zero source changes:
+
+```bash
+# example: dependency build with compat override first
+export CPLUS_INCLUDE_PATH="$REPO/patches/mars-compat-headers:$CPLUS_INCLUDE_PATH"
+# then build the consuming project normally (htcc toolchain)
+```
+
+# 8. Requirements
+
+- **Hardware**: Mars GPU.
+- **Software**: HTHPCC SDK ≥ 3.10.2.6; htcc toolchain on `PATH`; Python 3 for patch
+  scripts.
+- **Verification environment**: air-gapped real-card machine (GPU test-cycle
+  discipline applies: deploy → occupy → test → release).
+
+# 9. Releases
+
+`main` is the development line; no release yet. After real-card verification a patch
+set is frozen onto an `sdk-<version>` branch with a matching tag and release
+(naming conventions in AGENTS.md §2).
+
+# Disclaimer / 免责声明
 
 本仓库代码基于上游开源项目适配修改，仅供研究测试使用。运行产生的任何系统异常、GPU 硬件损坏、数据丢失等风险，均由使用者自行承担，仓库维护者不承担相关责任。使用即表示同意本声明。联系邮箱：labelnet@foxmail.com。
 

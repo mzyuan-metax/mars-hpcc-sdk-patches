@@ -1,7 +1,8 @@
-# probes/3.10.2.6/ —— 边界定界探针
+# probes/ —— 边界定界探针（main 开发线）
 
 > 探针 = 缺口最小复现 + 边界定界 + 回归门禁三位一体的真卡取证资产。
 > 每个探针对应 GAPS.md 一项缺口；目录名 = `probe-<缺口短名>/`。
+> 版本口径同 patches/：main 开发线，验证完成后随 SDK 版本分支冻结快照。
 
 ## 探针协议（四步）
 
@@ -21,12 +22,18 @@
 - 真机 GPU 测试周期闭环：部署→占用→测试→**释放**（ht-smi 复核 no process found）；
 - 抢卡禁止：卡上有外部负载时排队等待；CPU 密集编译限核降优先级。
 
+## 在册探针
+
+| 探针 | 对应缺口 | 形态 | 状态 |
+|---|---|---|---|
+| `probe-tltrans-store/` | #3 hcTriton tl.trans 独立 store | 诊断脚本（xfail 跟踪 + 缺口消失自动告警转支持） | ✅ 已收编（flagtree 先例） |
+
 ## 计划探针（按 GAPS.md 优先级）
 
 | 探针 | 对应缺口 | 形态 | 状态 |
 |---|---|---|---|
-| `probe-visibility-propagation/` | #8 htcc visibility 传播 | 最小共享库：hidden preset × namespace 导出宏 × 跨 TU 引用 | 待建 |
+| `probe-visibility-propagation/` | #8 htcc visibility 传播 | 最小共享库：hidden preset × namespace 导出宏 × 跨 TU 引用 | 待建（配方已就位） |
 | `probe-int128-expr-matrix/` | #7 htcc __int128 表达式 | 表达式上下文矩阵（类型上下文 vs 运算 vs static_cast vs 迭代器 difference_type） | 待建（iota-diff 补丁可作修复侧验证） |
 | `probe-asm-constraint-matrix/` | #6 htcc asm 约束面 | r/l/h/f 等约束 × 32/64 位操作数最小 kernel | 待建 |
-| `probe-bf16-tlsum/` | #2 hcTriton bf16 tl.sum | 最小 Triton kernel（bf16 vs fp16 对照） | 待建 |
+| `probe-bf16-tlsum/` | #2 hcTriton bf16 tl.sum | 最小 Triton kernel（bf16 vs fp16 对照） | 待建（fp32 累加规避配方已就位） |
 | `probe-tuple-assignment-wall/` | #9 hcThrust tuple 墙 | member operator= 赋值族最小 TU 定界复验 | 待建 |
