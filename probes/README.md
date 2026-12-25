@@ -27,12 +27,13 @@
 | 探针 | 对应缺口 | 形态 | 状态 |
 |---|---|---|---|
 | `probe-tltrans-store/` | #3 hcTriton tl.trans 独立 store | 诊断脚本（xfail 跟踪 + 缺口消失自动告警转支持） | ✅ 已收编（flagtree 先例） |
+| `probe-visibility-propagation/` | #8 htcc visibility 传播 | 最小共享库：hidden preset × namespace 导出宏 × g++/htcc 对比 | ✅ 已建 + 真机取证（**host-only 复现不触发**——定界收窄，真实触发待 CUDA 路径深挖；见包内 README） |
 
 ## 计划探针（按 GAPS.md 优先级）
 
 | 探针 | 对应缺口 | 形态 | 状态 |
 |---|---|---|---|
-| `probe-visibility-propagation/` | #8 htcc visibility 传播 | 最小共享库：hidden preset × namespace 导出宏 × 跨 TU 引用 | 待建（配方已就位） |
+| `probe-visibility-propagation/`（CUDA 路径扩展） | #8 真实触发面 | `.cu` target 经 htcc 设备编译链 + P86 原始 CMake 组合最小化 | 待建（host-only 已定界不触发） |
 | `probe-int128-expr-matrix/` | #7 htcc __int128 表达式 | 表达式上下文矩阵（类型上下文 vs 运算 vs static_cast vs 迭代器 difference_type） | 待建（iota-diff 补丁可作修复侧验证） |
 | `probe-asm-constraint-matrix/` | #6 htcc asm 约束面 | r/l/h/f 等约束 × 32/64 位操作数最小 kernel | 待建 |
 | `probe-bf16-tlsum/` | #2 hcTriton bf16 tl.sum | 最小 Triton kernel（bf16 vs fp16 对照） | 待建（fp32 累加规避配方已就位） |
