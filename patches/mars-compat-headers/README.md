@@ -9,7 +9,7 @@ execute_on_stream_nosync_base}`。本目录置于 include 路径**最前**覆盖
 别名 NVIDIA 命名空间名，**消费源码零改动**。
 
 另含兼容面：`cooperative_groups.h` / `cub/` / `format/` / `nvJitLink.h` /
-`cccl_mars_builtins.h`。
+`cccl_mars_builtins.h` / **`cuda/cmath`**（GAPS #14——libcu++ 伞头 + `cuda::ceil_div`）。
 
 ## 应用方法
 
@@ -26,7 +26,11 @@ export CPLUS_INCLUDE_PATH="<本目录>:${CPLUS_INCLUDE_PATH}"
 - **来源项目实证**：cudf-mars / rmm-mars 真机构建——libcudf.so 链接 + pylibcudf 加载、
   rmm exec_policy 消费链经别名解析到 hc 后端。
 - 详见 cudf-mars / rmm-mars 仓 `mars/docs/PORT-DIFF.md` 与对应技能。
+- **`cuda/cmath`（GAPS #14，真机实证 2026-12-25，cuda-samples-mars main-mars）**：
+  vectorAdd 编译 + 运行「Unified Memory: CPU and GPU answers match」；
+  simpleAtomicIntrinsics 编译 + 运行（atomicCAS / cuda::std::atomic_ref / cuda::atomic_ref
+  三路径结果精确）。兼容头转发 SDK htcc 兼容 `<cuda/std/cmath>` + 自带 `cuda::ceil_div`。
 
 ## 来源
 
-cudf-mars（execution_policy 别名 + 兼容头族）。
+cudf-mars（execution_policy 别名 + 兼容头族）；cuda-samples-mars（`cuda/cmath` libcu++ 伞头）。

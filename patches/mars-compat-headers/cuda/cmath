@@ -1,0 +1,39 @@
+//===----------------------------------------------------------------------===//
+// MARS-PATCH-CUDA-CMATH-COMPAT
+//
+// htcc-compatible <cuda/cmath> stand-in for the CUDA samples / libcu++ surface.
+//
+// Gap (GAPS #14): the SDK htcc-compatible include tree ships <cuda/std/cmath>
+// (a Mars-modified libcu++ header) but NOT the top-level <cuda/cmath> umbrella
+// that upstream CUDA code includes, nor the CCCL utility cuda::ceil_div.
+// Consumers (e.g. cuda-samples vectorAdd / simpleAtomicIntrinsics) do
+//   #include <cuda/cmath>   and   cuda::ceil_div(a, b)
+// which fail on htcc with "cuda/cmath file not found" / "no member ceil_div".
+//
+// Fix: place this directory FIRST on the include path. This header forwards to
+// the SDK's htcc-compatible <cuda/std/cmath> and supplies cuda::ceil_div as a
+// pure-arithmetic template (no hardware dependency). Consumer source stays
+// unmodified.
+//
+// Verified on real Mars GPU (cuda-samples-mars main-mars):
+//   vectorAdd            -> build OK, run "CPU and GPU answers match"
+//   simpleAtomicIntrinsics -> build OK, run: atomic results exact
+//===----------------------------------------------------------------------===//
+#ifndef MARS_CUDA_CMATH_COMPAT_H
+#define MARS_CUDA_CMATH_COMPAT_H
+
+#include <cuda/std/cmath>
+
+namespace cuda
+{
+
+/// CCCL utility: ceiling of a / b (integer division rounded up).
+template <class T>
+constexpr T ceil_div(T a, T b)
+{
+    return (a + b - 1) / b;
+}
+
+}  // namespace cuda
+
+#endif  // MARS_CUDA_CMATH_COMPAT_H
