@@ -1,0 +1,10 @@
+# 构建产物不入库（.run 打包输出；发布走 Release 附件）
+dist/
+*.run
+*.run.sha256
+
+# 临时/编辑残留
+*.tmp
+*.bak
+*~
+.DS_Store

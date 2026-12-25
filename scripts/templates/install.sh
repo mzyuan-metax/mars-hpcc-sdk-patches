@@ -53,13 +53,14 @@ MANIFEST="$ROOT/install-manifest.txt"
   echo "$PROFILE"
 } > "$MANIFEST"
 
-# 5) .installed
+# 5) .installed（sha256 = 安装树文件校验和，供完整性复核）
+TREE_SHA=$(find "$ROOT" -type f ! -name '.installed' -exec sha256sum {} + 2>/dev/null | sha256sum | cut -d' ' -f1)
 {
   echo "package=mars-hpcc-sdk-patches"
   echo "version=$PKG_VER"
   echo "sdk_version=$SDK_VER"
   echo "installed_at=$(date -u +%FT%TZ)"
-  echo "sha256=$(sha256sum "$ROOT" 2>/dev/null | cut -d' ' -f1 || true)"
+  echo "tree_sha256=${TREE_SHA:-unknown}"
 } > "$ROOT/.installed"
 
 echo "安装完成：$ROOT（版本 $PKG_VER / SDK $SDK_VER）"

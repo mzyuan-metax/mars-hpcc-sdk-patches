@@ -13,11 +13,14 @@ MARK_END="# <<< hpcc-patches <<<"
 
 echo "== 卸载 mars-hpcc-sdk-patches =="
 
-# 1) 删除 profile.d 标记块（删后为空则删文件）
+# 1) 删除 profile.d 标记块（删后仅剩空白则删文件）
 if [ -f "$PROFILE" ]; then
   if grep -qF "$MARK" "$PROFILE"; then
     sed -i "/$(printf '%s' "$MARK" | sed 's/[\/&]/\\&/g')/,/$(printf '%s' "$MARK_END" | sed 's/[\/&]/\\&/g')/d" "$PROFILE"
-    [ -s "$PROFILE" ] || rm -f "$PROFILE"
+    # 仅剩空白/空行也视为空，删除文件（纯净卸载）
+    if [ -z "$(tr -d '[:space:]' < "$PROFILE")" ]; then
+      rm -f "$PROFILE"
+    fi
     echo "  [OK] $PROFILE 标记块已清理"
   fi
 fi
