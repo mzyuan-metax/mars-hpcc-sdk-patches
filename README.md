@@ -18,10 +18,15 @@ never carried over.
 
 ## Versions
 
-| Branch | Status | Notes |
+sdk-patches carries its **own version number** (`0.x.0`, the `VERSION` file) independent
+of the SDK. Each release pairs a patch version with an SDK version; the `.run` name
+encodes both (`mars-hpcc-sdk-patches-0.x.0-hpcc<SDK>-x86_64.run`).
+
+| Reference | Type | Notes |
 |---|---|---|
-| `main` | 🔄 development | patch families flat; probes + recipes; version-cut from verified state |
-| `sdk-<version>` | planned | cut after real-card verification; frozen; one per verified SDK version line |
+| `main` | development line | patch families flat; probes + recipes |
+| `sdk-<version>` | SDK integration line | one per verified SDK line; receives merged releases (current: `sdk-3.10.2.6`) |
+| `v0.x.0` | release tag | each tested patch set; the consumer-facing reference (current: `v0.2.0`) |
 
 # 2. Features
 
@@ -33,16 +38,23 @@ never carried over.
 - `cccl-iota-diff` — staged CCCL one-line patch for the htcc `__int128` expression
   gap (`counting_iterator::difference_type` fallback);
 - `mars-compat-headers` — include-path-first override headers aliasing the hc
-  execution-policy backend to the NVIDIA namespace names (zero consumer changes);
+  execution-policy backend to the NVIDIA namespace names (zero consumer changes),
+  plus the `<cuda/cmath>` libcu++ umbrella header forwarding to the SDK's htcc-compatible
+  `<cuda/std/cmath>` and supplying `cuda::ceil_div` (GAPS #14);
 - `rmm-cccl-decl-shim` — CCCL 3.6 declaration-level compat shim;
 - `cuda-bindings-standin` — platform stand-in for `cuda.bindings` driver/runtime.
 
 **Probes:** boundary-delineation probes with a regression gate — a gap disappearing
 auto-alerts "convert to supported" (xfail tracking precedent).
 
-**Recipes:** cross-version build-side workarounds (htcc visibility preset fix,
-int128 three-layer workaround, bf16 `tl.sum` fp32 accumulation, FP8/FP4 honest
-hardware gating).
+**Recipes (6):** cross-version build-side workarounds — htcc visibility preset fix,
+int128 three-layer workaround, bf16 `tl.sum` fp32 accumulation, FP8/FP4 honest hardware
+gating, PTX→ROCm C++ substitution strategy, and the `__grid_constant__` empty-macro
+keyword workaround (GAPS #15).
+
+**Distribution:** every verified patch set is packaged as a self-extracting `.run`
+installer that lays files out under **`/opt/hpcc-patches`** and wires the environment
+through `/etc/profile.d/hpcc-patches.sh` (see §5).
 
 **Not in scope (honest dead ends, gating only):** cuFile/GDS storage direct-read
 (vendor kernel module, non-portable), FP8/FP4 hardware execution units (software
@@ -58,8 +70,8 @@ CPU-route version both exist; channel confirmation tracked separately).
 - Track gap status in [GAPS.md](GAPS.md) (four-state ledger: supported / unsupported
   with concrete cause / tentatively-unsupported / convert-to-supported), cross-linked
   with the platform skills' known-gap queues;
-- Gap inventory at intake: 13 ledger items across three fixability classes —
-  header-level fixable / self-maintained source-line fixable / dead-end gating.
+- Gap ledger: 22 items across three fixability classes — header-level fixable /
+  self-maintained source-line fixable / dead-end gating (see [GAPS.md](GAPS.md)).
 
 # 4. Prompt
 
@@ -72,10 +84,13 @@ Respect the GPU release discipline (deploy → occupy → test → release).
 
 Full conventions: [AGENTS.md](AGENTS.md).
 
-# 5. Build
+# 5. Build & Install
 
-This repository ships no binaries; "build" = applying a patch family in a consuming
-project:
+This repository ships no binaries in-tree; artifacts are produced by packaging and
+applied either per-family or via the installer.
+
+**Apply a single patch family** (idempotent, marker-guarded; the SDK install tree is
+never modified):
 
 ```bash
 # TransformReduce equivalent surgery (materialize a patched source tree)
@@ -86,6 +101,65 @@ python3 patches/cccl-iota-diff/patch_cccl_iota_diff.py <staged-cccl-tree>/cuda/_
 ```
 
 Detailed steps per family: `patches/README.md`.
+
+**Package the `.run` installer** (from a verified `sdk-<version>` branch; `VERSION`
+and `SDK_VERSION` are fail-fast inputs — placeholder tokens are rejected):
+
+```bash
+SDK_VERSION=3.10.2.6 bash scripts/pack.sh
+# → dist/mars-hpcc-sdk-patches-<VERSION>-hpcc<SDK_VERSION>-x86_64.run  (+ .sha256)
+```
+
+**Install / uninstall** (installs to `/opt/hpcc-patches`; the environment is wired
+through a managed marker block in `/etc/profile.d/hpcc-patches.sh` — `~/.bashrc` is
+never touched; uninstall is manifest-driven and leaves no residue):
+
+```bash
+sudo bash mars-hpcc-sdk-patches-<VERSION>-hpcc<SDK_VERSION>-x86_64.run   # install
+source /etc/profile.d/hpcc-patches.sh                                    # activate env
+sudo /opt/hpcc-patches/uninstall.sh                                      # clean uninstall
+```
+
+The installer's `env.sh` exports `HPCC_PATCHES_HOME=/opt/hpcc-patches` and prepends
+`$HPCC_PATCHES_HOME/include` to `CPLUS_INCLUDE_PATH`/`CPATH` and
+`$HPCC_PATCHES_HOME/standin` to `PYTHONPATH`, so consuming projects pick up the
+compat headers and stand-ins with zero source changes.
+
+## Directory structure
+
+Repository layout (source of truth; `dist/` holds packaged artifacts, not tracked):
+
+```text
+mars-hpcc-sdk-patches/
+├── patches/            # patch families (one dir per family, each with README.md)
+│   ├── cccl-iota-diff/         # staged CCCL __int128 patch (GAPS #7)
+│   ├── cccl-transform-reduce/  # hcCUB TransformReduce equivalent surgery (GAPS #10)
+│   ├── cuda-bindings-standin/  # cuda.bindings platform stand-in
+│   ├── mars-compat-headers/    # hc execution-policy aliases + <cuda/cmath> (GAPS #14)
+│   └── rmm-cccl-decl-shim/     # CCCL 3.6 declaration shim
+├── recipes/            # cross-version build-side workarounds (markdown, no code)
+├── probes/             # boundary-delineation probes + regression gate
+├── include/            # install-state compat headers (mirrored to /opt/hpcc-patches/include)
+├── standin/            # install-state platform stand-ins (→ PYTHONPATH)
+├── scripts/
+│   ├── pack.sh         # .run packager (VERSION + SDK_VERSION fail-fast)
+│   └── templates/      # install.sh / uninstall.sh / preflight.sh / env.sh
+├── GAPS.md             # four-state gap ledger (cross-linked with platform skills)
+├── AGENTS.md           # maintenance conventions
+└── VERSION             # patch package version (e.g. 0.2.0)
+```
+
+Install-state layout under `/opt/hpcc-patches` (payload + installer-generated files):
+
+```text
+/opt/hpcc-patches/
+├── include/            # compat headers  (→ CPLUS_INCLUDE_PATH / CPATH)
+├── standin/            # platform stand-ins (→ PYTHONPATH)
+├── patches/  recipes/  probes/   # source assets (for per-family apply / reference)
+├── install-manifest.txt          # generated; uninstall is driven by this
+├── uninstall.sh  preflight.sh  env.sh
+└── ...
+```
 
 # 6. Verify
 
@@ -121,9 +195,14 @@ export CPLUS_INCLUDE_PATH="$REPO/patches/mars-compat-headers:$CPLUS_INCLUDE_PATH
 
 # 9. Releases
 
-`main` is the development line; no release yet. After real-card verification a patch
-set is frozen onto an `sdk-<version>` branch with a matching tag and release
-(naming conventions in AGENTS.md §2).
+Releases are **incremental**: a tested patch set bumps `VERSION`, packages a `.run`, and
+is tagged `v0.x.0` (the consumer-facing reference). Each release merges into the current
+`sdk-<version>` branch and `main`. Consumers reference a patch version directly
+("install hpcc-sdk-patches 0.x.0") without waiting for an SDK branch to complete.
+
+| Tag | Package | SDK | Assets |
+|---|---|---|---|
+| `v0.2.0` | 0.2.0 | 3.10.2.6 | `mars-hpcc-sdk-patches-0.2.0-hpcc3.10.2.6-x86_64.run` + `.sha256` (GitHub + Gitee) |
 
 # Disclaimer / 免责声明
 
