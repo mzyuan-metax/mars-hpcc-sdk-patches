@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# build_shim.sh — libnvJitLink.so shim 构建（补丁族 nvjitlink-shim，提案级）
+# build_shim.sh — libnvJitLink.so shim 独立构建（补丁族 nvjitlink-shim）
 #
+# 定位：独立手动构建通道（探针/开发迭代用）——生产应用路径 = apply_shim.sh
+#       （构建 + 安装态落位 + MARS-PATCH-NVJITLINK-SHIM marker 幂等，
+#       .run 安装机制经 install.sh 钩子自动消费；见族 README「安装接线」节）。
 # 产物：libnvJitLink.so（SONAME=libnvJitLink.so，直链 libhcruntime 原生面）。
 # 幂等：重复构建覆盖产物（构建本身无副作用）；安装侧 marker 防重入设计见
 #       族 README「应用方法与幂等 marker」节（MARS-PATCH-NVJITLINK-SHIM）。
