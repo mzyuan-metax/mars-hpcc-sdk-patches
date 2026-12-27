@@ -1,0 +1,65 @@
+== 探针 A：nvJitLink 三态基线（2026-12-27T18:55:31+08:00）==
+host: Linux 6.18.58.1-microsoft-standard-WSL2  g++: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+htcc: htcc version 1.0.0 (a4e493749b) Target: x86_64-unknown-linux-gnu 
+stub: <repo>/patches/mars-compat-headers/nvJitLink.h (982c86aad22fe1a5c14a882f35a08fff)
+===== [A1-htcc-nostub] =====
+$ /opt/hpcc/htgpu_llvm/bin/htcc <scratch>/work/probe_a_consumer.cpp -o <scratch>/work/probe_a_nostub_htcc
+<scratch>/work/probe_a_consumer.cpp:14:10: fatal error: 'nvJitLink.h' file not found
+   14 | #include <nvJitLink.h>
+      |          ^~~~~~~~~~~~~
+1 error generated.
+----- rc=1
+===== [A1-gxx-nostub] =====
+$ g++ <scratch>/work/probe_a_consumer.cpp -o <scratch>/work/probe_a_nostub_gxx
+<scratch>/work/probe_a_consumer.cpp:14:10: fatal error: nvJitLink.h: No such file or directory
+   14 | #include <nvJitLink.h>
+      |          ^~~~~~~~~~~~~
+compilation terminated.
+----- rc=1
+===== [A2-htcc-compile] =====
+$ /opt/hpcc/htgpu_llvm/bin/htcc -I<repo>/patches/mars-compat-headers -c <scratch>/work/probe_a_consumer.cpp -o <scratch>/work/probe_a_stub.o
+----- rc=0
+===== [A2-gxx-compile] =====
+$ g++ -I<repo>/patches/mars-compat-headers -c <scratch>/work/probe_a_consumer.cpp -o <scratch>/work/probe_a_stub_gxx.o
+----- rc=0
+===== [A2-htcc-link-lnvJitLink] =====
+$ /opt/hpcc/htgpu_llvm/bin/htcc <scratch>/work/probe_a_stub.o -lnvJitLink -o <scratch>/work/probe_a_link_htcc
+/usr/bin/x86_64-linux-gnu-ld.bfd: cannot find -lnvJitLink: No such file or directory
+htcc: error: linker command failed with exit code 1 (use -v to see invocation)
+----- rc=1
+===== [A2-gxx-link-lnvJitLink] =====
+$ g++ <scratch>/work/probe_a_stub_gxx.o -lnvJitLink -o <scratch>/work/probe_a_link_gxx
+/usr/bin/x86_64-linux-gnu-ld.bfd: cannot find -lnvJitLink: No such file or directory
+collect2: error: ld returned 1 exit status
+----- rc=1
+===== [A2-cubridge-cucc-link] =====
+$ env HPCC_PATH=/opt/hpcc CUCC_PATH=/opt/hpcc/tools/cu-bridge /opt/hpcc/tools/cu-bridge/bin/cucc <scratch>/work/probe_a_stub.o -lnvJitLink -o <scratch>/work/probe_a_link_cucc
+htcc: warning: cannot determine htc architecture: No MarS GPU detected in the system. 'native' value of option '--offload-arch' will be ignored and the default architecture may be used. environment variable HTCC_TOOLCHAIN_PROGRAM_TIMEOUT specifies the native architecture query tool timeout (integer secs, <=0 is infinite)
+htcc: warning: cannot determine htc architecture: No MarS GPU detected in the system. 'native' value of option '--offload-arch' will be ignored and the default architecture may be used. environment variable HTCC_TOOLCHAIN_PROGRAM_TIMEOUT specifies the native architecture query tool timeout (integer secs, <=0 is infinite)
+/usr/bin/x86_64-linux-gnu-ld.bfd: cannot find -lnvJitLink: No such file or directory
+htcc: error: linker command failed with exit code 1 (use -v to see invocation)
+----- rc=1
+===== [A3-htcc-build] =====
+$ /opt/hpcc/htgpu_llvm/bin/htcc -I<repo>/patches/mars-compat-headers <scratch>/work/probe_a_consumer.cpp -o <scratch>/work/probe_a_inline_htcc
+----- rc=0
+===== [A3-gxx-build] =====
+$ g++ -I<repo>/patches/mars-compat-headers <scratch>/work/probe_a_consumer.cpp -o <scratch>/work/probe_a_inline_gxx
+----- rc=0
+===== [A3-htcc-run] =====
+$ <scratch>/work/probe_a_inline_htcc
+nvJitLinkVersion            -> -2 (0.0)
+nvJitLinkCreate(-lto,arch)  -> -2
+nvJitLinkAddData(LTOIR)     -> -2
+nvJitLinkComplete           -> -2
+nvJitLinkGetLinkedCubinSize -> 0 (size=0)
+nvJitLinkDestroy            -> 0
+----- rc=0
+===== [A3-gxx-run] =====
+$ <scratch>/work/probe_a_inline_gxx
+nvJitLinkVersion            -> -2 (0.0)
+nvJitLinkCreate(-lto,arch)  -> -2
+nvJitLinkAddData(LTOIR)     -> -2
+nvJitLinkComplete           -> -2
+nvJitLinkGetLinkedCubinSize -> 0 (size=0)
+nvJitLinkDestroy            -> 0
+----- rc=0
