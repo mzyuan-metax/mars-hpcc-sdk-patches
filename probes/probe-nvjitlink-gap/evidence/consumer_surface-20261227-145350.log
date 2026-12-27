@@ -1,0 +1,55 @@
+== 探针 D-3：消费方级 nvJitLink 面矩阵（20261227-145350）==
+prefix: <repo>/probes/probe-nvjitlink-gap/work/shim-install
+--- 构建（安装态消费：-I<prefix>/include -L<prefix>/lib -lnvJitLink）---
+build rc=0
+--- 运行（CPU 段；设备语境=真机 GPU 在位）---
+Version                                              rc=0    expect=0    PASS
+  (platform rtc version: 1.0 — 平台口径，非 NVIDIA CUDA 版本语义)
+Create(no-options)                                   rc=0    expect=0    PASS
+Create(-arch=sm_80)                                  rc=0    expect=0    PASS
+Create(-arch=compute_75)                             rc=0    expect=0    PASS
+Create(-arch=sm_500)                                 rc=0    expect=0    PASS
+Create(-O0..-O3)                                     rc=0    expect=0    PASS
+Create(-ftz)                                         rc=0    expect=0    PASS
+Create(-verbose)                                     rc=0    expect=0    PASS
+Create(-lto)                                         rc=0    expect=0    PASS
+Create(-time)                                        rc=0    expect=0    PASS
+  (-time info-log note)                              rc=0    expect=0    PASS
+Create(-arch=smX) dirty-arch                         rc=-22  expect=-22  PASS
+Create(-arch=compute_12ab) dirty                     rc=-22  expect=-22  PASS
+Create(-O9) out-of-range                             rc=-4   expect=-4   PASS
+Create(-Ox) non-digit                                rc=-24  expect=-24  PASS
+Create(-bogus) unknown                               rc=-24  expect=-24  PASS
+Create(-w) not-on-surface                            rc=-24  expect=-24  PASS
+Create(-g) not-on-surface                            rc=-24  expect=-24  PASS
+Create(for-inputs)                                   rc=0    expect=0    PASS
+AddData(NULL-handle)                                 rc=-2   expect=-2   PASS
+AddData(LTOIR) gated DE-001                          rc=-14  expect=-14  PASS
+AddData(NONE) gated                                  rc=-13  expect=-13  PASS
+AddData(INDEX) gated                                 rc=-13  expect=-13  PASS
+AddData(ANY) gated                                   rc=-13  expect=-13  PASS
+AddData(PTX, NULL data)                              rc=-17  expect=-17  PASS
+[14:53:50.998][HCC][E]GetDataType input data type is unknown
+AddData(CUBIN, garbage) sniff-reject                 rc=-11  expect=-11  PASS
+[14:53:50.998][HCC][E]GetDataType input data type is unknown
+AddData(OBJECT, garbage) sniff-reject                rc=-11  expect=-11  PASS
+[14:53:50.998][HCC][E]GetDataType input data type is unknown
+AddData(PTX, real NV PTX text) rejected              rc=-11  expect=-11  PASS
+Complete(zero inputs) platform-behavior              rc=0    expect=0    PASS
+GetLinkedCubinSize(after zero-input Complete)        rc=0    expect=0    PASS
+  (zero-input linked size=0 — 平台空链接行为，如实记录)
+GetLinkedPtx gated NOT_FOUND                         rc=-5   expect=-5   PASS
+GetLinkedPtxSize gated NOT_FOUND                     rc=-5   expect=-5   PASS
+GetLinkedLTOIR gated NOT_FOUND                       rc=-5   expect=-5   PASS
+GetLinkedLTOIRSize gated NOT_FOUND                   rc=-5   expect=-5   PASS
+GetErrorLogSize                                      rc=0    expect=0    PASS
+GetInfoLogSize                                       rc=0    expect=0    PASS
+Destroy                                              rc=0    expect=0    PASS
+Destroy(double) NULL_INPUT                           rc=-17  expect=-17  PASS
+GetErrorString(SUCCESS) non-null                     rc=0    expect=0    PASS
+GetErrorString(LTO_NOT_ENABLED) mentions gate        rc=0    expect=0    PASS
+
+== consumer_surface: ALL PASS (fails=0) ==
+
+RESULT: PASS（消费方级选项面/错误码矩阵全过）
+== done: <repo>/probes/probe-nvjitlink-gap/evidence/consumer_surface-20261227-145350.log ==
