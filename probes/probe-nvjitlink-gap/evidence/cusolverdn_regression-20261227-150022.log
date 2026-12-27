@@ -1,0 +1,54 @@
+[2026-12-27 15:00:22Z] == cuSolverDn 回归 build 段（20261227-150022，CPU）==
+[2026-12-27 15:00:22Z] == cuSolverDn 回归 build 段（20261227-150022，CPU）==
+[2026-12-27 15:00:22Z] tree: <home>/cs-mars/12.1  shim: <repo>/probes/probe-nvjitlink-gap/work/shim-install/lib
+[2026-12-27 15:00:22Z] tree: <home>/cs-mars/12.1  shim: <repo>/probes/probe-nvjitlink-gap/work/shim-install/lib
+292:LIBRARIES += -lcusolver -lnvJitLink -lcublas -lcusparse
+[2026-12-27 15:00:22Z] --- make（EXTRA_LDFLAGS=-L<repo>/probes/probe-nvjitlink-gap/work/shim-install/lib，限核）---
+[2026-12-27 15:00:22Z] --- make（EXTRA_LDFLAGS=-L<repo>/probes/probe-nvjitlink-gap/work/shim-install/lib，限核）---
+<home>/cu-bridge/CUDA_DIR/bin/nvcc -ccbin g++ -I../../../Common -m64 -Xcompiler \"-Wl,--no-as-needed\" --threads 0 --std=c++11  -o cuSolverDn_LinearSolver.o -c cuSolverDn_LinearSolver.cpp
+htcc: warning: -Wl,--no-as-needed: 'linker' input unused [-Wunused-command-line-argument]
+htcc: warning: argument unused during compilation: '--offload-arch=native' [-Wunused-command-line-argument]
+In file included from cuSolverDn_LinearSolver.cpp:67:
+../../../Common/helper_cuda.h:206:11: warning: 13 enumeration values not handled in switch: 'HCSOLVER_STATUS_IRS_PARAMS_NOT_INITIALIZED', 'HCSOLVER_STATUS_IRS_PARAMS_INVALID', 'HCSOLVER_STATUS_IRS_PARAMS_INVALID_PREC'... [-Wswitch]
+  206 |   switch (error) {
+      |           ^~~~~
+1 warning generated.
+<home>/cu-bridge/CUDA_DIR/bin/nvcc -ccbin g++ -I../../../Common -m64 -Xcompiler \"-Wl,--no-as-needed\" --threads 0 --std=c++11  -o mmio.c.o -c mmio.c
+htcc: warning: -Wl,--no-as-needed: 'linker' input unused [-Wunused-command-line-argument]
+htcc: warning: argument unused during compilation: '--offload-arch=native' [-Wunused-command-line-argument]
+<home>/cu-bridge/CUDA_DIR/bin/nvcc -ccbin g++ -I../../../Common -m64 -Xcompiler \"-Wl,--no-as-needed\" --threads 0 --std=c++11  -o mmio_wrapper.o -c mmio_wrapper.cpp
+htcc: warning: -Wl,--no-as-needed: 'linker' input unused [-Wunused-command-line-argument]
+htcc: warning: argument unused during compilation: '--offload-arch=native' [-Wunused-command-line-argument]
+<home>/cu-bridge/CUDA_DIR/bin/nvcc -ccbin g++ -m64 -Xcompiler \"-Wl,--no-as-needed\" -Xlinker -L<repo>/probes/probe-nvjitlink-gap/work/shim-install/lib  -o cuSolverDn_LinearSolver cuSolverDn_LinearSolver.o mmio.c.o mmio_wrapper.o -lcusolver -lnvJitLink -lcublas -lcusparse
+mkdir -p ../../../bin/x86_64/linux/release
+cp cuSolverDn_LinearSolver ../../../bin/x86_64/linux/release
+<home>/cu-bridge/CUDA_DIR/bin/nvcc -ccbin g++ -I../../../Common -m64 -Xcompiler \"-Wl,--no-as-needed\" --threads 0 --std=c++11  -o cuSolverDn_LinearSolver.o -c cuSolverDn_LinearSolver.cpp
+htcc: warning: -Wl,--no-as-needed: 'linker' input unused [-Wunused-command-line-argument]
+htcc: warning: argument unused during compilation: '--offload-arch=native' [-Wunused-command-line-argument]
+In file included from cuSolverDn_LinearSolver.cpp:67:
+../../../Common/helper_cuda.h:206:11: warning: 13 enumeration values not handled in switch: 'HCSOLVER_STATUS_IRS_PARAMS_NOT_INITIALIZED', 'HCSOLVER_STATUS_IRS_PARAMS_INVALID', 'HCSOLVER_STATUS_IRS_PARAMS_INVALID_PREC'... [-Wswitch]
+  206 |   switch (error) {
+      |           ^~~~~
+1 warning generated.
+<home>/cu-bridge/CUDA_DIR/bin/nvcc -ccbin g++ -I../../../Common -m64 -Xcompiler \"-Wl,--no-as-needed\" --threads 0 --std=c++11  -o mmio.c.o -c mmio.c
+htcc: warning: -Wl,--no-as-needed: 'linker' input unused [-Wunused-command-line-argument]
+htcc: warning: argument unused during compilation: '--offload-arch=native' [-Wunused-command-line-argument]
+<home>/cu-bridge/CUDA_DIR/bin/nvcc -ccbin g++ -I../../../Common -m64 -Xcompiler \"-Wl,--no-as-needed\" --threads 0 --std=c++11  -o mmio_wrapper.o -c mmio_wrapper.cpp
+htcc: warning: -Wl,--no-as-needed: 'linker' input unused [-Wunused-command-line-argument]
+htcc: warning: argument unused during compilation: '--offload-arch=native' [-Wunused-command-line-argument]
+<home>/cu-bridge/CUDA_DIR/bin/nvcc -ccbin g++ -m64 -Xcompiler \"-Wl,--no-as-needed\" -Xlinker -L<repo>/probes/probe-nvjitlink-gap/work/shim-install/lib  -o cuSolverDn_LinearSolver cuSolverDn_LinearSolver.o mmio.c.o mmio_wrapper.o -lcusolver -lnvJitLink -lcublas -lcusparse
+mkdir -p ../../../bin/x86_64/linux/release
+cp cuSolverDn_LinearSolver ../../../bin/x86_64/linux/release
+[2026-12-27 15:00:24Z] make rc=0
+[2026-12-27 15:00:24Z] make rc=0
+[2026-12-27 15:00:24Z] BUILD: PASS（-lnvJitLink 标志在位 + shim 安装态在位 → 链接通过）
+[2026-12-27 15:00:24Z] BUILD: PASS（-lnvJitLink 标志在位 + shim 安装态在位 → 链接通过）
+[2026-12-27 15:00:24Z] --- 产物核验 ---
+[2026-12-27 15:00:24Z] --- 产物核验 ---
+./cuSolverDn_LinearSolver: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, not stripped
+	libnvJitLink.so => <repo>/probes/probe-nvjitlink-gap/work/shim-install/lib/libnvJitLink.so (0x00007ff7a2860000)
+ 0x0000000000000001 (NEEDED)             Shared library: [libnvJitLink.so]
+[2026-12-27 15:00:24Z] 产物留树内（run 段消费；run 段毕 make clean）
+[2026-12-27 15:00:24Z] 产物留树内（run 段消费；run 段毕 make clean）
+[2026-12-27 15:00:24Z] == done: <repo>/probes/probe-nvjitlink-gap/evidence/cusolverdn_regression-20261227-150022.log ==
+[2026-12-27 15:00:24Z] == done: <repo>/probes/probe-nvjitlink-gap/evidence/cusolverdn_regression-20261227-150022.log ==

@@ -28,6 +28,14 @@ mkdir -p "$ROOT"
 cp -r "$TMP/payload/." "$ROOT/"
 chmod 755 "$ROOT/uninstall.sh" "$ROOT/preflight.sh" 2>/dev/null || true
 
+# 2.5) 补丁族自动构建+安装钩子（当前：nvjitlink-shim——构建 libnvJitLink.so +
+#      统一声明头 + MARS-PATCH-NVJITLINK-SHIM marker 幂等；preflight 已保证 SDK 在位）
+if [ -x "$ROOT/patches/nvjitlink-shim/apply_shim.sh" ]; then
+  echo "== 补丁族应用：nvjitlink-shim =="
+  "$ROOT/patches/nvjitlink-shim/apply_shim.sh" --prefix "$ROOT" \
+    || { echo "FAIL: nvjitlink-shim 应用失败"; exit 1; }
+fi
+
 # 3) env.sh 标记块注入（profile.d 唯一入口；不动 ~/.bashrc）
 MARK="# >>> hpcc-patches (managed by $ROOT/uninstall.sh) >>>"
 MARK_END="# <<< hpcc-patches <<<"
@@ -40,6 +48,7 @@ $MARK
 export HPCC_PATCHES_HOME=$ROOT
 export CPLUS_INCLUDE_PATH="$ROOT/include\${CPLUS_INCLUDE_PATH:+:\$CPLUS_INCLUDE_PATH}"
 export CPATH="$ROOT/include\${CPATH:+:\$CPATH}"
+export LD_LIBRARY_PATH="$ROOT/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
 export PYTHONPATH="$ROOT/standin\${PYTHONPATH:+:\$PYTHONPATH}"
 $MARK_END
 EOF
