@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 # probe_a_nvjitlink_baseline.sh — 探针 A：nvJitLink 现状复现三态基线（GAPS #24）
 #
+# 注（桩头升级后口径，生产化 2026-12-27）：本脚本为**升级前 inline 桩基线快照**
+#   （evidence/probe_a_*.log 已入库）。桩头已升级为「声明面 + 官方枚举」（与
+#   libnvJitLink.so shim 配套）——A3「inline 桩不链接」形态随之失效（声明面
+#   消费方须链接 shim 库；未链接 = 链接期 undefined symbol 显式失败）。
+#   升级后消费方形态的验证载体 = 探针 D（probe_d_*，安装态消费面）。
+#   重跑本脚本时 A3 构建失败属预期口径变化，非回归。
+#
 # 三态：
 #   A1 无头桩          → 预期 nvJitLink.h file not found（复现台账 jitLto 编译失败）
 #   A2 头桩在位        → 编译过；-lnvJitLink 链接失败（cu-bridge conf.json 无处理，预期）
