@@ -105,6 +105,37 @@
 - **复评条件**：平台级更新（htcore1600 系带 FP8 硬件）后重定界——复跑硬件路径
   探测；硬件加速单元出现即触发重评。
 
+### DE-004 NV PTX 文本 / CUBIN 输入消费（nvJitLink shim 相邻路径）
+
+- **对象**：nvJitLink shim「NVIDIA PTX 文本作为平台 JIT 链接输入消费」路径
+  （`hcLinkAddData(hcJitInputBitcode, PTX 文本)`）；及相邻「NVIDIA CUBIN 输入执行
+  消费」路径（ISA 级）。
+- **死路结论**：Mars 平台链接器无 PTX 前端，PTX 文本不可作为 `hcJitInputBitcode`
+  消费；NVIDIA CUBIN 与 htcore 目标 ISA 不同，链接产物不可在 Mars GPU 执行。
+  **可行面 = 源码/bitcode 路径＋诚实拒绝**（可行面本身不入册——GAPS #24 ②段
+  shim 线另案终判落库）。
+- **证据等级**：**实证（D 级，探针 B 2026-12-27 真机）**——`AddData(Bitcode 标签,
+  NV PTX 文本)` → 内容嗅探拒绝（`GetDataType input data type is unknown`）、显式
+  INTERNAL 失败、无静默假成功；DeviceObject/Object 类型拒绝（hcError 200）
+  [实证]；**静态（E 级）**：libhcruntime.so 无 PTX 解析器痕迹（strings 仅
+  ptxVersion 结构字段）；ROCm 自身链接器同型断层（`hipJitInputPtx` 标注 "Cuda
+  only"、实际支持面仅 LLVM bitcode 族）；仓内既有结论「htcc/cu-bridge 无 PTX
+  指令级翻译」（`recipes/ptx-rocm-cxx-substitution.md`，用户确立 2026-12-25）。
+  性质 = 指令级（PTX 前端/输入面）＋物理约束（ISA 断层）。
+- **门控配方**：诚实拒绝（显式失败码，无静默假成功——真 PTX 文本 → INTERNAL
+  实测口径）＋引导消费方走源码/bitcode 路径（平台 rtc/AOT 预转容器形态：专有头
+  magic＋偏移 16 LLVM bitcode magic）。
+- **定界日期**：2026-12-27
+- **来源 item**：Boss item 27-B（ROCm 参照调研）＋ item 28 裁决（老板确认 DE-004
+  入册，2026-12-27）。
+- **交叉链接**：`GAPS.md` #24（②段 shim 线确证可行，不入册）；27-B 报告 §4 提案稿
+  存档（`/home/yuanmingzhuo/orca/workspaces/mars-hpcc-sdk-patches/rocm-ptx-ref/REPORT-27B-rocm-jit-link-reference.md`，
+  参考）；`recipes/ptx-rocm-cxx-substitution.md`（指令轴替代策略）；`GAPS.md` #6
+  （asm 约束面，指令轴独立工作项）；mars-hpcc-dev-runtime 技能（hcrtc/hcLink API 面）。
+- **复评条件**：① 厂商平台级更新引入 PTX 前端（新 SDK→探针套件重跑，旧结论不自动
+  外推）；② 出现可信 PTX→LLVM IR 第三方前端并过实证闸（死路收窄为「无前端」而非
+  「不可实现」）。
+
 ## 候补清单（Boss 勾选流转中；未勾选者保持候补、不作主张）
 
 有界扫描技能库（`~/.dsh/skills/*/SKILL.md` 及 references、`mars-hpcc-agents/skills/`）
