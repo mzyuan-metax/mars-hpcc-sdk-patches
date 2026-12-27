@@ -37,6 +37,7 @@
 | `probe-asm-constraint-matrix/` | #6 htcc asm 约束面 | r/l/h/f/d × 32/64 位逐格编译定界 | ✅ 已建 + 真机取证（**仅 `r` 识别，l/h/f/d 全拒**——GAPS #6 确认+扩展；指令层噪声独立轴；见包内 README） |
 | `probe-tuple-assignment-wall/` | #9 hcThrust tuple 墙 | 4 格 tuple 操作（构造/operator=/zip/traits）× htcc/g++ 对照 | ✅ 已建 + 真机取证（**最小 tuple 操作不触发**——定界收窄，真实触发依赖复杂实例化链；见包内 README） |
 | `probe-bf16-tlsum/` | #2 hcTriton bf16 tl.sum | 最小 Triton kernel（bf16 vs fp16 vs fp32 累加规避） | ✅ 已建 + 真机取证（**缺口复现**——bf16 败于 MLIR→LLIR、fp16 正常、规避有效；最小复现即触发；可作回归门禁） |
+| `probe-nvjitlink-gap/` | #24 libnvJitLink / nvJitLink.h 缺失 | A 三态基线 + C1/C1b IR 输入面定界 + B shim 真机验证（e2e 链接→加载→执行） | ✅ 已建 + 真机取证（**②段确证可行**——探针 B e2e PASS ×2，2026-12-27；③段终证加固；libNVVM 同族段 C1 判负维持；补丁族互链 `patches/nvjitlink-shim/`；见包内 README） |
 
 ## 计划探针（按 GAPS.md 优先级）
 

@@ -1,0 +1,210 @@
+== 探针 C 第一步：htcc IR 输入接受性（2026-12-27T18:56:32+08:00）==
+llvm-as rc=0
+--- 组 1：.ll 输入 ---
+===== [C1a-default] =====
+$ timeout 60 /opt/hpcc/htgpu_llvm/bin/htcc <scratch>/work/probe_c_min.ll -c -o <scratch>/work/c1a.o
+warning: overriding the module target triple with x86_64-unknown-linux-gnu [-Woverride-module]
+1 warning generated.
+----- rc=0
+===== [C1b-x-ir] =====
+$ timeout 60 /opt/hpcc/htgpu_llvm/bin/htcc -x ir <scratch>/work/probe_c_min.ll -c -o <scratch>/work/c1b.o
+warning: overriding the module target triple with x86_64-unknown-linux-gnu [-Woverride-module]
+1 warning generated.
+----- rc=0
+===== [C1c-x-ir-arch-c] =====
+$ timeout 60 /opt/hpcc/htgpu_llvm/bin/htcc -x ir -offload-arch=htcore1000 <scratch>/work/probe_c_min.ll -c -o <scratch>/work/c1c.o
+htcc: warning: argument unused during compilation: '-offload-arch=htcore1000' [-Wunused-command-line-argument]
+warning: overriding the module target triple with x86_64-unknown-linux-gnu [-Woverride-module]
+1 warning generated.
+----- rc=0
+===== [C1d-x-ir-arch-fatbc] =====
+$ timeout 60 /opt/hpcc/htgpu_llvm/bin/htcc -x ir -offload-arch=htcore1000 <scratch>/work/probe_c_min.ll -fatbc -o <scratch>/work/c1d.hcfb
+htcc: warning: argument unused during compilation: '-offload-arch=htcore1000' [-Wunused-command-line-argument]
+----- rc=0
+===== [C1e-x-ir-arch-devicebc] =====
+$ timeout 60 /opt/hpcc/htgpu_llvm/bin/htcc -x ir -offload-arch=htcore1000 <scratch>/work/probe_c_min.ll -device-bc -o <scratch>/work/c1e.bc
+htcc: warning: argument unused during compilation: '-offload-arch=htcore1000' [-Wunused-command-line-argument]
+----- rc=0
+===== [C1f-hpcc-device-input] =====
+$ timeout 60 /opt/hpcc/htgpu_llvm/bin/htcc -hpcc-device-input=<scratch>/work/probe_c_min.ll -c -o <scratch>/work/c1f.o
+----- rc=0
+===== [C1g-input-is-device] =====
+$ timeout 60 /opt/hpcc/htgpu_llvm/bin/htcc -input-is-device <scratch>/work/probe_c_min.ll -c -o <scratch>/work/c1g.o
+----- rc=0
+===== [C1h-x-ir-emit-llvm] =====
+$ timeout 60 /opt/hpcc/htgpu_llvm/bin/htcc -x ir <scratch>/work/probe_c_min.ll -emit-llvm -S -o <scratch>/work/c1h.ll
+warning: overriding the module target triple with x86_64-unknown-linux-gnu [-Woverride-module]
+1 warning generated.
+----- rc=0
+--- 组 2：自建 .bc 输入 ---
+===== [C2a-default] =====
+$ timeout 60 /opt/hpcc/htgpu_llvm/bin/htcc <scratch>/work/probe_c_min.bc -c -o <scratch>/work/c2a.o
+warning: overriding the module target triple with x86_64-unknown-linux-gnu [-Woverride-module]
+1 warning generated.
+----- rc=0
+===== [C2b-x-ir] =====
+$ timeout 60 /opt/hpcc/htgpu_llvm/bin/htcc -x ir <scratch>/work/probe_c_min.bc -c -o <scratch>/work/c2b.o
+warning: overriding the module target triple with x86_64-unknown-linux-gnu [-Woverride-module]
+1 warning generated.
+----- rc=0
+===== [C2c-x-ir-arch-fatbc] =====
+$ timeout 60 /opt/hpcc/htgpu_llvm/bin/htcc -x ir -offload-arch=htcore1000 <scratch>/work/probe_c_min.bc -fatbc -o <scratch>/work/c2c.hcfb
+htcc: warning: argument unused during compilation: '-offload-arch=htcore1000' [-Wunused-command-line-argument]
+----- rc=0
+===== [C2d-hpcc-device-input] =====
+$ timeout 60 /opt/hpcc/htgpu_llvm/bin/htcc -hpcc-device-input=<scratch>/work/probe_c_min.bc -c -o <scratch>/work/c2d.o
+----- rc=0
+--- 组 3：SDK 自带 kernellib.bc（真设备 IR，1022 函数）---
+===== [C3a-default] =====
+$ timeout 120 /opt/hpcc/htgpu_llvm/bin/htcc <scratch>/work/sdk_kernellib.bc -c -o <scratch>/work/c3a.o
+warning: overriding the module target triple with x86_64-unknown-linux-gnu [-Woverride-module]
+'htcore1000' is not a recognized processor for this target (ignoring processor)
+'+htcore1000' is not a recognized feature for this target (ignoring feature)
+'htcore1000' is not a recognized processor for this target (ignoring processor)
+'htcore1000' is not a recognized processor for this target (ignoring processor)
+'+htcore1000' is not a recognized feature for this target (ignoring feature)
+'htcore1000' is not a recognized processor for this target (ignoring processor)
+fatal error: error in backend: 64-bit code requested on a subtarget that doesn't support it!
+PLEASE submit a bug report to Mars developers and include the crash backtrace, preprocessed source, and associated run script.
+Stack dump:
+0.	Program arguments: /opt/hpcc/htgpu_llvm/bin/htcc <scratch>/work/sdk_kernellib.bc -c -o <scratch>/work/c3a.o
+1.	Optimizer
+2.	Running pass "always-inline" on module "<scratch>/work/sdk_kernellib.bc"
+ #0 0x00005fbb89e87718 llvm::sys::PrintStackTrace(llvm::raw_ostream&, int) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1c87718)
+ #1 0x00005fbb89e854ae llvm::sys::RunSignalHandlers() (/opt/hpcc/htgpu_llvm/bin/htcc+0x1c854ae)
+ #2 0x00005fbb89e86ba1 llvm::sys::CleanupOnSignal(unsigned long) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1c86ba1)
+ #3 0x00005fbb89dff4fe (anonymous namespace)::CrashRecoveryContextImpl::HandleCrash(int, unsigned long) CrashRecoveryContext.cpp:0:0
+ #4 0x00005fbb89dff4bb (/opt/hpcc/htgpu_llvm/bin/htcc+0x1bff4bb)
+ #5 0x00005fbb89e81d07 llvm::sys::Process::Exit(int, bool) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1c81d07)
+ #6 0x00005fbb8890eac3 (/opt/hpcc/htgpu_llvm/bin/htcc+0x70eac3)
+ #7 0x00005fbb89e04006 llvm::report_fatal_error(llvm::Twine const&, bool) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1c04006)
+ #8 0x00005fbb89e03ee6 (/opt/hpcc/htgpu_llvm/bin/htcc+0x1c03ee6)
+ #9 0x00005fbb88bc2e36 llvm::X86Subtarget::initSubtargetFeatures(llvm::StringRef, llvm::StringRef, llvm::StringRef) (/opt/hpcc/htgpu_llvm/bin/htcc+0x9c2e36)
+#10 0x00005fbb88bc3121 llvm::X86Subtarget::X86Subtarget(llvm::Triple const&, llvm::StringRef, llvm::StringRef, llvm::StringRef, llvm::X86TargetMachine const&, llvm::MaybeAlign, unsigned int, unsigned int) (/opt/hpcc/htgpu_llvm/bin/htcc+0x9c3121)
+#11 0x00005fbb88931109 llvm::X86TargetMachine::getSubtargetImpl(llvm::Function const&) const (/opt/hpcc/htgpu_llvm/bin/htcc+0x731109)
+#12 0x00005fbb889312b1 llvm::X86TargetMachine::getTargetTransformInfo(llvm::Function const&) const (/opt/hpcc/htgpu_llvm/bin/htcc+0x7312b1)
+#13 0x00005fbb8b15f46d std::_Function_handler<llvm::TargetTransformInfo (llvm::Function const&), llvm::TargetMachine::getTargetIRAnalysis() const::$_0>::_M_invoke(std::_Any_data const&, llvm::Function const&) TargetMachine.cpp:0:0
+#14 0x00005fbb8947e0fe llvm::TargetIRAnalysis::run(llvm::Function const&, llvm::AnalysisManager<llvm::Function>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x127e0fe)
+#15 0x00005fbb8b0930ef llvm::detail::AnalysisPassModel<llvm::Function, llvm::TargetIRAnalysis, llvm::AnalysisManager<llvm::Function>::Invalidator>::run(llvm::Function&, llvm::AnalysisManager<llvm::Function>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x2e930ef)
+#16 0x00005fbb89aacba3 llvm::AnalysisManager<llvm::Function>::getResultImpl(llvm::AnalysisKey*, llvm::Function&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x18acba3)
+#17 0x00005fbb892d6119 llvm::AssumptionAnalysis::run(llvm::Function&, llvm::AnalysisManager<llvm::Function>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x10d6119)
+#18 0x00005fbb8b08cf50 llvm::detail::AnalysisPassModel<llvm::Function, llvm::AssumptionAnalysis, llvm::AnalysisManager<llvm::Function>::Invalidator>::run(llvm::Function&, llvm::AnalysisManager<llvm::Function>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x2e8cf50)
+#19 0x00005fbb89aacba3 llvm::AnalysisManager<llvm::Function>::getResultImpl(llvm::AnalysisKey*, llvm::Function&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x18acba3)
+#20 0x00005fbb89b03fb3 llvm::AssumptionCache& llvm::function_ref<llvm::AssumptionCache& (llvm::Function&)>::callback_fn<llvm::AlwaysInlinerPass::run(llvm::Module&, llvm::AnalysisManager<llvm::Module>&)::$_0>(long, llvm::Function&) AlwaysInliner.cpp:0:0
+#21 0x00005fbb89f1342e llvm::InlineFunction(llvm::CallBase&, llvm::InlineFunctionInfo&, bool, llvm::AAResults*, bool, llvm::Function*) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1d1342e)
+#22 0x00005fbb89b02f58 (anonymous namespace)::AlwaysInlineImpl(llvm::Module&, bool, llvm::ProfileSummaryInfo&, llvm::function_ref<llvm::AssumptionCache& (llvm::Function&)>, llvm::function_ref<llvm::AAResults& (llvm::Function&)>, llvm::function_ref<llvm::BlockFrequencyInfo& (llvm::Function&)>) AlwaysInliner.cpp:0:0
+#23 0x00005fbb89b02888 llvm::AlwaysInlinerPass::run(llvm::Module&, llvm::AnalysisManager<llvm::Module>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1902888)
+#24 0x00005fbb8b09c46d llvm::detail::PassModel<llvm::Module, llvm::AlwaysInlinerPass, llvm::AnalysisManager<llvm::Module>>::run(llvm::Module&, llvm::AnalysisManager<llvm::Module>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x2e9c46d)
+#25 0x00005fbb89aa997d llvm::PassManager<llvm::Module, llvm::AnalysisManager<llvm::Module>>::run(llvm::Module&, llvm::AnalysisManager<llvm::Module>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x18a997d)
+#26 0x00005fbb8a0f89db (anonymous namespace)::EmitAssemblyHelper::RunOptimizationPipeline(clang::BackendAction, std::unique_ptr<llvm::raw_pwrite_stream, std::default_delete<llvm::raw_pwrite_stream>>&, std::unique_ptr<llvm::ToolOutputFile, std::default_delete<llvm::ToolOutputFile>>&, clang::BackendConsumer*) BackendUtil.cpp:0:0
+#27 0x00005fbb8a0efa28 clang::EmitBackendOutput(clang::DiagnosticsEngine&, clang::HeaderSearchOptions const&, clang::CodeGenOptions const&, clang::TargetOptions const&, clang::LangOptions const&, llvm::StringRef, llvm::Module*, clang::BackendAction, llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem>, std::unique_ptr<llvm::raw_pwrite_stream, std::default_delete<llvm::raw_pwrite_stream>>, clang::BackendConsumer*) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1eefa28)
+#28 0x00005fbb8a604bca clang::CodeGenAction::ExecuteAction() (/opt/hpcc/htgpu_llvm/bin/htcc+0x2404bca)
+#29 0x00005fbb8a8b7926 clang::FrontendAction::Execute() (/opt/hpcc/htgpu_llvm/bin/htcc+0x26b7926)
+#30 0x00005fbb8a827174 clang::CompilerInstance::ExecuteAction(clang::FrontendAction&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x2627174)
+#31 0x00005fbb8a97f6e2 clang::ExecuteCompilerInvocation(clang::CompilerInstance*) (/opt/hpcc/htgpu_llvm/bin/htcc+0x277f6e2)
+#32 0x00005fbb8890e901 cc1_main(llvm::ArrayRef<char const*>, char const*, void*) (/opt/hpcc/htgpu_llvm/bin/htcc+0x70e901)
+#33 0x00005fbb8891d5b1 ExecuteCC1Tool(llvm::SmallVectorImpl<char const*>&, llvm::ToolContext const&) driver.cpp:0:0
+#34 0x00005fbb8a656679 void llvm::function_ref<void ()>::callback_fn<clang::driver::CC1Command::Execute(llvm::ArrayRef<std::optional<llvm::StringRef>>, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*, bool*) const::$_0>(long) Job.cpp:0:0
+#35 0x00005fbb89dff49c llvm::CrashRecoveryContext::RunSafely(llvm::function_ref<void ()>) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1bff49c)
+#36 0x00005fbb8a655fe6 clang::driver::CC1Command::Execute(llvm::ArrayRef<std::optional<llvm::StringRef>>, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*, bool*) const (/opt/hpcc/htgpu_llvm/bin/htcc+0x2455fe6)
+#37 0x00005fbb8a60c1ec clang::driver::Compilation::ExecuteCommand(clang::driver::Command const&, clang::driver::Command const*&, bool) const (/opt/hpcc/htgpu_llvm/bin/htcc+0x240c1ec)
+#38 0x00005fbb8a60c42e clang::driver::Compilation::ExecuteJobs(clang::driver::JobList const&, llvm::SmallVectorImpl<std::pair<int, clang::driver::Command const*>>&, bool) const (/opt/hpcc/htgpu_llvm/bin/htcc+0x240c42e)
+#39 0x00005fbb8a630aff clang::driver::Driver::ExecuteCompilation(clang::driver::Compilation&, llvm::SmallVectorImpl<std::pair<int, clang::driver::Command const*>>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x2430aff)
+#40 0x00005fbb8891cc57 clang_main(int, char**, llvm::ToolContext const&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x71cc57)
+#41 0x00005fbb8891ded9 main (/opt/hpcc/htgpu_llvm/bin/htcc+0x71ded9)
+#42 0x0000780d91a2a601 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a601)
+#43 0x0000780d91a2a718 __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a718)
+#44 0x00005fbb8890d1ea _start (/opt/hpcc/htgpu_llvm/bin/htcc+0x70d1ea)
+htcc: error: clang frontend command failed with exit code 70 (use -v to see invocation)
+htcc version 1.0.0 (a4e493749b)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /opt/hpcc-3.10.2/htgpu_llvm/bin
+htcc: note: diagnostic msg: Error generating preprocessed source(s) - no preprocessable inputs.
+----- rc=1
+===== [C3b-x-ir] =====
+$ timeout 120 /opt/hpcc/htgpu_llvm/bin/htcc -x ir <scratch>/work/sdk_kernellib.bc -c -o <scratch>/work/c3b.o
+warning: overriding the module target triple with x86_64-unknown-linux-gnu [-Woverride-module]
+'htcore1000' is not a recognized processor for this target (ignoring processor)
+'+htcore1000' is not a recognized feature for this target (ignoring feature)
+'htcore1000' is not a recognized processor for this target (ignoring processor)
+'htcore1000' is not a recognized processor for this target (ignoring processor)
+'+htcore1000' is not a recognized feature for this target (ignoring feature)
+'htcore1000' is not a recognized processor for this target (ignoring processor)
+fatal error: error in backend: 64-bit code requested on a subtarget that doesn't support it!
+PLEASE submit a bug report to Mars developers and include the crash backtrace, preprocessed source, and associated run script.
+Stack dump:
+0.	Program arguments: /opt/hpcc/htgpu_llvm/bin/htcc -x ir <scratch>/work/sdk_kernellib.bc -c -o <scratch>/work/c3b.o
+1.	Optimizer
+2.	Running pass "always-inline" on module "<scratch>/work/sdk_kernellib.bc"
+ #0 0x0000639226887718 llvm::sys::PrintStackTrace(llvm::raw_ostream&, int) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1c87718)
+ #1 0x00006392268854ae llvm::sys::RunSignalHandlers() (/opt/hpcc/htgpu_llvm/bin/htcc+0x1c854ae)
+ #2 0x0000639226886ba1 llvm::sys::CleanupOnSignal(unsigned long) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1c86ba1)
+ #3 0x00006392267ff4fe (anonymous namespace)::CrashRecoveryContextImpl::HandleCrash(int, unsigned long) CrashRecoveryContext.cpp:0:0
+ #4 0x00006392267ff4bb (/opt/hpcc/htgpu_llvm/bin/htcc+0x1bff4bb)
+ #5 0x0000639226881d07 llvm::sys::Process::Exit(int, bool) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1c81d07)
+ #6 0x000063922530eac3 (/opt/hpcc/htgpu_llvm/bin/htcc+0x70eac3)
+ #7 0x0000639226804006 llvm::report_fatal_error(llvm::Twine const&, bool) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1c04006)
+ #8 0x0000639226803ee6 (/opt/hpcc/htgpu_llvm/bin/htcc+0x1c03ee6)
+ #9 0x00006392255c2e36 llvm::X86Subtarget::initSubtargetFeatures(llvm::StringRef, llvm::StringRef, llvm::StringRef) (/opt/hpcc/htgpu_llvm/bin/htcc+0x9c2e36)
+#10 0x00006392255c3121 llvm::X86Subtarget::X86Subtarget(llvm::Triple const&, llvm::StringRef, llvm::StringRef, llvm::StringRef, llvm::X86TargetMachine const&, llvm::MaybeAlign, unsigned int, unsigned int) (/opt/hpcc/htgpu_llvm/bin/htcc+0x9c3121)
+#11 0x0000639225331109 llvm::X86TargetMachine::getSubtargetImpl(llvm::Function const&) const (/opt/hpcc/htgpu_llvm/bin/htcc+0x731109)
+#12 0x00006392253312b1 llvm::X86TargetMachine::getTargetTransformInfo(llvm::Function const&) const (/opt/hpcc/htgpu_llvm/bin/htcc+0x7312b1)
+#13 0x0000639227b5f46d std::_Function_handler<llvm::TargetTransformInfo (llvm::Function const&), llvm::TargetMachine::getTargetIRAnalysis() const::$_0>::_M_invoke(std::_Any_data const&, llvm::Function const&) TargetMachine.cpp:0:0
+#14 0x0000639225e7e0fe llvm::TargetIRAnalysis::run(llvm::Function const&, llvm::AnalysisManager<llvm::Function>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x127e0fe)
+#15 0x0000639227a930ef llvm::detail::AnalysisPassModel<llvm::Function, llvm::TargetIRAnalysis, llvm::AnalysisManager<llvm::Function>::Invalidator>::run(llvm::Function&, llvm::AnalysisManager<llvm::Function>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x2e930ef)
+#16 0x00006392264acba3 llvm::AnalysisManager<llvm::Function>::getResultImpl(llvm::AnalysisKey*, llvm::Function&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x18acba3)
+#17 0x0000639225cd6119 llvm::AssumptionAnalysis::run(llvm::Function&, llvm::AnalysisManager<llvm::Function>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x10d6119)
+#18 0x0000639227a8cf50 llvm::detail::AnalysisPassModel<llvm::Function, llvm::AssumptionAnalysis, llvm::AnalysisManager<llvm::Function>::Invalidator>::run(llvm::Function&, llvm::AnalysisManager<llvm::Function>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x2e8cf50)
+#19 0x00006392264acba3 llvm::AnalysisManager<llvm::Function>::getResultImpl(llvm::AnalysisKey*, llvm::Function&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x18acba3)
+#20 0x0000639226503fb3 llvm::AssumptionCache& llvm::function_ref<llvm::AssumptionCache& (llvm::Function&)>::callback_fn<llvm::AlwaysInlinerPass::run(llvm::Module&, llvm::AnalysisManager<llvm::Module>&)::$_0>(long, llvm::Function&) AlwaysInliner.cpp:0:0
+#21 0x000063922691342e llvm::InlineFunction(llvm::CallBase&, llvm::InlineFunctionInfo&, bool, llvm::AAResults*, bool, llvm::Function*) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1d1342e)
+#22 0x0000639226502f58 (anonymous namespace)::AlwaysInlineImpl(llvm::Module&, bool, llvm::ProfileSummaryInfo&, llvm::function_ref<llvm::AssumptionCache& (llvm::Function&)>, llvm::function_ref<llvm::AAResults& (llvm::Function&)>, llvm::function_ref<llvm::BlockFrequencyInfo& (llvm::Function&)>) AlwaysInliner.cpp:0:0
+#23 0x0000639226502888 llvm::AlwaysInlinerPass::run(llvm::Module&, llvm::AnalysisManager<llvm::Module>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1902888)
+#24 0x0000639227a9c46d llvm::detail::PassModel<llvm::Module, llvm::AlwaysInlinerPass, llvm::AnalysisManager<llvm::Module>>::run(llvm::Module&, llvm::AnalysisManager<llvm::Module>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x2e9c46d)
+#25 0x00006392264a997d llvm::PassManager<llvm::Module, llvm::AnalysisManager<llvm::Module>>::run(llvm::Module&, llvm::AnalysisManager<llvm::Module>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x18a997d)
+#26 0x0000639226af89db (anonymous namespace)::EmitAssemblyHelper::RunOptimizationPipeline(clang::BackendAction, std::unique_ptr<llvm::raw_pwrite_stream, std::default_delete<llvm::raw_pwrite_stream>>&, std::unique_ptr<llvm::ToolOutputFile, std::default_delete<llvm::ToolOutputFile>>&, clang::BackendConsumer*) BackendUtil.cpp:0:0
+#27 0x0000639226aefa28 clang::EmitBackendOutput(clang::DiagnosticsEngine&, clang::HeaderSearchOptions const&, clang::CodeGenOptions const&, clang::TargetOptions const&, clang::LangOptions const&, llvm::StringRef, llvm::Module*, clang::BackendAction, llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem>, std::unique_ptr<llvm::raw_pwrite_stream, std::default_delete<llvm::raw_pwrite_stream>>, clang::BackendConsumer*) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1eefa28)
+#28 0x0000639227004bca clang::CodeGenAction::ExecuteAction() (/opt/hpcc/htgpu_llvm/bin/htcc+0x2404bca)
+#29 0x00006392272b7926 clang::FrontendAction::Execute() (/opt/hpcc/htgpu_llvm/bin/htcc+0x26b7926)
+#30 0x0000639227227174 clang::CompilerInstance::ExecuteAction(clang::FrontendAction&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x2627174)
+#31 0x000063922737f6e2 clang::ExecuteCompilerInvocation(clang::CompilerInstance*) (/opt/hpcc/htgpu_llvm/bin/htcc+0x277f6e2)
+#32 0x000063922530e901 cc1_main(llvm::ArrayRef<char const*>, char const*, void*) (/opt/hpcc/htgpu_llvm/bin/htcc+0x70e901)
+#33 0x000063922531d5b1 ExecuteCC1Tool(llvm::SmallVectorImpl<char const*>&, llvm::ToolContext const&) driver.cpp:0:0
+#34 0x0000639227056679 void llvm::function_ref<void ()>::callback_fn<clang::driver::CC1Command::Execute(llvm::ArrayRef<std::optional<llvm::StringRef>>, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*, bool*) const::$_0>(long) Job.cpp:0:0
+#35 0x00006392267ff49c llvm::CrashRecoveryContext::RunSafely(llvm::function_ref<void ()>) (/opt/hpcc/htgpu_llvm/bin/htcc+0x1bff49c)
+#36 0x0000639227055fe6 clang::driver::CC1Command::Execute(llvm::ArrayRef<std::optional<llvm::StringRef>>, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>*, bool*) const (/opt/hpcc/htgpu_llvm/bin/htcc+0x2455fe6)
+#37 0x000063922700c1ec clang::driver::Compilation::ExecuteCommand(clang::driver::Command const&, clang::driver::Command const*&, bool) const (/opt/hpcc/htgpu_llvm/bin/htcc+0x240c1ec)
+#38 0x000063922700c42e clang::driver::Compilation::ExecuteJobs(clang::driver::JobList const&, llvm::SmallVectorImpl<std::pair<int, clang::driver::Command const*>>&, bool) const (/opt/hpcc/htgpu_llvm/bin/htcc+0x240c42e)
+#39 0x0000639227030aff clang::driver::Driver::ExecuteCompilation(clang::driver::Compilation&, llvm::SmallVectorImpl<std::pair<int, clang::driver::Command const*>>&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x2430aff)
+#40 0x000063922531cc57 clang_main(int, char**, llvm::ToolContext const&) (/opt/hpcc/htgpu_llvm/bin/htcc+0x71cc57)
+#41 0x000063922531ded9 main (/opt/hpcc/htgpu_llvm/bin/htcc+0x71ded9)
+#42 0x000071b9cc42a601 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a601)
+#43 0x000071b9cc42a718 __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a718)
+#44 0x000063922530d1ea _start (/opt/hpcc/htgpu_llvm/bin/htcc+0x70d1ea)
+htcc: error: clang frontend command failed with exit code 70 (use -v to see invocation)
+htcc version 1.0.0 (a4e493749b)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /opt/hpcc-3.10.2/htgpu_llvm/bin
+htcc: note: diagnostic msg: Error generating preprocessed source(s) - no preprocessable inputs.
+----- rc=1
+===== [C3c-x-ir-arch-fatbc] =====
+$ timeout 180 /opt/hpcc/htgpu_llvm/bin/htcc -x ir -offload-arch=htcore1000 <scratch>/work/sdk_kernellib.bc -fatbc -o <scratch>/work/c3c.hcfb
+htcc: warning: argument unused during compilation: '-offload-arch=htcore1000' [-Wunused-command-line-argument]
+----- rc=0
+--- 对照组：正常源文件编译 sanity ---
+===== [CTRL-cpp] =====
+$ timeout 60 /opt/hpcc/htgpu_llvm/bin/htcc <scratch>/work/sanity.cpp -o <scratch>/work/sanity
+----- rc=0
+== 产物清单 ==
+-rw-r--r-- 1 user user   856 Dec 27 18:56 <scratch>/work/c1a.o
+-rw-r--r-- 1 user user   856 Dec 27 18:56 <scratch>/work/c1b.o
+-rw-r--r-- 1 user user   856 Dec 27 18:56 <scratch>/work/c1c.o
+-rw-r--r-- 1 user user   776 Dec 27 18:56 <scratch>/work/c1f.o
+-rw-r--r-- 1 user user   776 Dec 27 18:56 <scratch>/work/c1g.o
+-rw-r--r-- 1 user user   569 Dec 27 18:56 <scratch>/work/c1h.ll
+-rw-r--r-- 1 user user   856 Dec 27 18:56 <scratch>/work/c2a.o
+-rw-r--r-- 1 user user   856 Dec 27 18:56 <scratch>/work/c2b.o
+-rw-r--r-- 1 user user   776 Dec 27 18:56 <scratch>/work/c2d.o
+-rwxr-xr-x 1 user user 15552 Dec 27 18:56 <scratch>/work/sanity
