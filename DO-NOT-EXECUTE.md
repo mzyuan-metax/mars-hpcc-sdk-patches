@@ -18,7 +18,7 @@
 > - **仓内**：`GAPS.md` #24（nvJitLink 段 ③ 死路 + libNVVM 同族段）、
 >   `patches/mars-compat-headers/nvJitLink.h`（头桩，声明/链接解析支撑）。
 > - **来源 item**：Boss item 16（nvJitLink/libNVVM 调研，阶段 0+1 + 探针 C1）、
->   Boss item 27（入册指示）。
+>   Boss item 27（入册指示）、Boss item 29（候补勾选结果 → DE-003）。
 
 ## 条目字段（入册必填）
 
@@ -79,17 +79,44 @@
 - **复评条件**：平台级更新后重定界——复跑探针 C1（IR 输入面矩阵）；htcc 出现公开
   IR 输入面即触发重评。
 
-## 候补清单（待 Boss 勾选，未入册；本 PR 不登记任何候补）
+### DE-003 FP8/FP4/MXFP8 硬件加速
+
+- **对象**：FP8/FP4/MXFP8 硬件加速（Mars GPU 现世代 htcore 目标：htcore1000；
+  FP8 硬件加速需 htcore1600 系）。
+- **死路结论**：htcore1000 无 FP8/FP4/MXFP8 硬件加速单元——**硬件加速路径死路**。
+  **口径边界**：死路仅指硬件加速；FP8 相关 **API 软件执行路径不是死路**——
+  transformer-engine-mars 等已走软件量化路径（Float8Tensor 软件量化存储、
+  `torch._scaled_mm` 软件 FP8 路径实证）；deep-gemm FP8 门控双口径（API 软件执行
+  可用 + 硬件加速缺口分列）同此口径。防「不支持」判定过宽。
+- **证据等级**：**静态可证**——硬件规格口径：现世代 Mars GPU（htcore1000）无
+  FP8/FP4 硬件加速，FP8 硬件加速需 htcore1600 系 [技能校准 + 静态推断]；性质 =
+  物理约束（硬件执行单元）。引用来源：mars-hpcc-gpu-specs 规格、
+  transformer-engine / deep-gemm 门控先例。
+- **门控配方**：fp8/fp4/mxfp8 硬件路径探测（设备能力查询）→ 未命中则诚实门控
+  回退软件路径（软件量化/dequant 路线）；**API 软件执行能力不门控**（只门控
+  硬件加速）。
+- **定界日期**：2026-12-27
+- **来源 item**：Boss item 27 候补清单勾选结果（item 29）+ Boss item 16 调研背景。
+- **交叉链接**：`GAPS.md` #12（FP8/FP4 硬件执行单元缺失——门控口径）；先例 =
+  transformer-engine-mars FP8 软件量化路径（Float8Tensor + `torch._scaled_mm`
+  软件 FP8 实证）、deep-gemm-mars FP8 硬件门控双口径；平台 `KNOWN-DEAD-ENDS.md`
+  ——截至 2026-12-27（PR#7 评审中）无对应条目，平台台账后续如入册本死路，同步
+  互链。
+- **复评条件**：平台级更新（htcore1600 系带 FP8 硬件）后重定界——复跑硬件路径
+  探测；硬件加速单元出现即触发重评。
+
+## 候补清单（Boss 勾选流转中；未勾选者保持候补、不作主张）
 
 有界扫描技能库（`~/.dsh/skills/*/SKILL.md` 及 references、`mars-hpcc-agents/skills/`）
 内已定界的指令级墙，仅列候选、不展开成新调研。部分候补与 GAPS 既有条目重叠
 （如 `l` 约束 = GAPS #6、FP8/FP4 = GAPS #12）——重叠项是否同时入册封口，由 Boss
-勾选时定。
+勾选时定。**勾选流转**：被勾选条目就地标注「已勾选入册」并升格入台账（如 C2 →
+DE-003，2026-12-27 Boss item 29）；未勾选条目原样保留候补状态（留后续改主意）。
 
 | # | 候补 | 一行理由 | 证据等级 | 来源技能/文件 |
 |---|---|---|---|---|
 | C1 | AWQ/GPTQ Marlin 族 NVIDIA 内联 PTX MMA 墙（`mma.sync`/`lop3.b32`） | 手写 PTX MMA 内核与 64-lane/16x16x16 执行模型架构性不兼容；已定界到指令族级并落替代路由（portable dequant / C++ 重写） | 实证（项目级定界 + 替代路径实证） | mars-hpcc-ctranslate2 SKILL.md（AWQ portable dequant 路由）；mars-hpcc-sageattention SKILL.md（SM80 PTX MMA 不兼容）；mars-hpcc-hcoplib SKILL.md（GPTQ Marlin 开关） |
-| C2 | FP8/FP4/MXFP8 无硬件加速 | 平台硬件事实（多项目互证）：FP8 家族仅软件量化/语义路径，FP4 入口须显式 HardwareGapError 门控 | 实证（CC 取证定界 + 跨项目互证；GAPS #12 在案） | mars-hpcc-gpu-specs SKILL.md「待验证」节；mars-hpcc-transformer-engine / deep-gemm / sageattention / spargeattention SKILL.md |
+| C2 | ~~FP8/FP4/MXFP8 无硬件加速~~ **已勾选入册 DE-003（Boss item 29，2026-12-27）** | 平台硬件事实（多项目互证）：FP8 家族仅软件量化/语义路径，FP4 入口须显式 HardwareGapError 门控 | 实证（CC 取证定界 + 跨项目互证；GAPS #12 在案） | mars-hpcc-gpu-specs SKILL.md「待验证」节；mars-hpcc-transformer-engine / deep-gemm / sageattention / spargeattention SKILL.md |
 | C3 | htcc 内联汇编 `l`（64 位）寄存器约束墙 | `invalid input constraint 'l'`；探针实证约束面仅 `r` 识别，`l`/`h`/`f`/`d` 全拒 | 实证（probe-asm-constraint-matrix；GAPS #6 在案） | mars-hpcc-apex SKILL.md（group_norm/fast_layer_norm 缺口）；GAPS #6；recipes/ptx-rocm-cxx-substitution.md |
 | C4 | DeepEP 设备侧 IPC 队列自旋信令死锁 | 设备侧自旋信令在本硬件实证死锁（运行时语义约束）；已交付 HCCL 编排式等价实现封口 | 实证（双卡真机实证） | mars-hpcc-deep-ep SKILL.md |
 | C5 | spconv pccm/cumm 代码生成架构不兼容 | 代码生成架构与目标栈编译链不兼容，直接构建路线已否决；已以纯 PyTorch 原语重写封口 | 实证（构建否决实证） | mars-hpcc-spconv SKILL.md |
