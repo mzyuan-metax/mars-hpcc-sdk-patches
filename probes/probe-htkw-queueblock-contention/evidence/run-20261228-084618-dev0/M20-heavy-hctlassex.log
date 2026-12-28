@@ -1,0 +1,5 @@
+hctlassex_no_device pid=960995 visible_mode=0 HC_VISIBLE_DEVICES=(unset)
+calling hctlassExHandleCreate...
+hctlassExHandleCreate -> status=0 handle=0x5589a5cda3b0
+handle destroyed
+EXIT clean (no segfault)

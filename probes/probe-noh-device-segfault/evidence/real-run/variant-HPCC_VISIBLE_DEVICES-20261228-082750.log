@@ -1,0 +1,6 @@
+== variant HPCC_VISIBLE_DEVICES= empty ==
+hctlassex_no_device pid=939111 visible_mode=0 HC_VISIBLE_DEVICES=(unset)
+calling hctlassExHandleCreate...
+[08:27:50.818][HCTLASSEX][E]utils.cpp               :10  : [operator()]get device failed, ret=no HPCC-capable device is detected
+timeout: the monitored command dumped core
+== rc=139 ==

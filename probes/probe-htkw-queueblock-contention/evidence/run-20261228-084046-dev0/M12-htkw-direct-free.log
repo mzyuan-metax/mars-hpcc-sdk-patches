@@ -1,0 +1,8 @@
+handle_probe pid=958423 type=21 node=0 attempts=3
+symbols: open=0x7f154001af70 createQueueBlock=0x7f154001deb0 destroy=0x7f154001dea0 query=0x7f154001ca30 close=0x7f154001b620
+htkwOpenHTCD -> 0
+htkwQueryQueue(node=0,type=21) -> 5 (0.000s)
+attempt 0: htkwCreateQueueBlock(type=21) -> 5 (0.000s)
+attempt 1: htkwCreateQueueBlock(type=21) -> 5 (0.000s)
+attempt 2: htkwCreateQueueBlock(type=21) -> 5 (0.000s)
+handle_probe done

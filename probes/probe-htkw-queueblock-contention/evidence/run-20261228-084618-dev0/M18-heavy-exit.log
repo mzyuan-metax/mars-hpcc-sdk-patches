@@ -1,0 +1,3 @@
+[2026-12-28 08:46:28.500Z] churn pid=960797 tag=M18-heavy-exit OP=exit iters=20 work=64MB begin
+[2026-12-28 08:46:28.503Z] churn pid=960797 tag=M18-heavy-exit workload done (ctx+alloc+stream+memcpy) — entering exit path
+[2026-12-28 08:46:28.503Z] churn pid=960797 tag=M18-heavy-exit returning from main — natural teardown begins

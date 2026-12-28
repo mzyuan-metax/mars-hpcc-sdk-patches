@@ -1,0 +1,7 @@
+== variant HIP_VISIBLE_DEVICES= empty ==
+hctlassex_no_device pid=942139 visible_mode=0 HC_VISIBLE_DEVICES=(unset)
+calling hctlassExHandleCreate...
+hctlassExHandleCreate -> status=0 handle=0x55d3bec5f3b0
+handle destroyed
+EXIT clean (no segfault)
+== rc=0 ==

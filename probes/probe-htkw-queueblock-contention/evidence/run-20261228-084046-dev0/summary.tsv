@@ -1,0 +1,18 @@
+cell	holder	cmd	rc	elapsed_s	type21_lines	retry_lines	hang	verdict
+M00-baseline-exit	none	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op exit --device 0 --tag M00-baseline-exit --work-mb 64	0	1	0	0	no	CLEAN
+M01-ctx-idleholder	idle	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op ctx --device 0 --tag M01-ctx-idleholder --iters 20	0	1	0	0	no	CLEAN
+M02-stream-idleholder	idle	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op stream --device 0 --tag M02-stream-idleholder --iters 50	0	1	0	0	no	CLEAN
+M03-mem-idleholder	idle	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op mem --device 0 --tag M03-mem-idleholder --iters 50 --work-mb 64	0	1	0	0	no	CLEAN
+M04-memcpy-idleholder	idle	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op memcpy --device 0 --tag M04-memcpy-idleholder --iters 20 --work-mb 64	0	1	0	0	no	CLEAN
+M05-sync-idleholder	idle	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op sync --device 0 --tag M05-sync-idleholder --iters 10	0	1	0	0	no	CLEAN
+M06-exit-idleholder	idle	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op exit --device 0 --tag M06-exit-idleholder --work-mb 64	0	1	0	0	no	CLEAN
+M07-exit-busyholder	busy	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op exit --device 0 --tag M07-exit-busyholder --work-mb 64	0	1	0	0	no	CLEAN
+M08-teardown-idleholder	idle	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op teardown --device 0 --tag M08-teardown-idleholder --work-mb 64	0	1	0	0	no	CLEAN
+M09-reset-idleholder	idle	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op reset --device 0 --tag M09-reset-idleholder --work-mb 64	0	1	0	0	no	CLEAN
+M10-exit-crossdevice	idle	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op exit --device 0 --tag M10-exit-crossdevice --work-mb 64	0	1	0	0	no	CLEAN
+M11-htkw-direct-occupied	idle	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/handle_probe --type 21 --attempts 3	0	4	0	0	no	CLEAN
+M12-htkw-direct-free	none	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/handle_probe --type 21 --attempts 3	0	4	0	0	no	CLEAN
+M13-htkw-direct-types-free	none	bash -c for t in 1 2 21 22; do echo '--- type '$t; '/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/handle_probe' --type $t --attempts 1; done	0	5	0	0	no	CLEAN
+M14-hctlassex-exit-idleholder	idle	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/../probe-noh-device-segfault/bin/hctlassex_no_device	0	1	0	0	no	CLEAN
+M15-hctlassex-exit-noholder	none	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/../probe-noh-device-segfault/bin/hctlassex_no_device	0	1	0	0	no	CLEAN
+M16-multicontext-exit	multi3	churn --op exit	0	1	0	0	no	CLEAN
