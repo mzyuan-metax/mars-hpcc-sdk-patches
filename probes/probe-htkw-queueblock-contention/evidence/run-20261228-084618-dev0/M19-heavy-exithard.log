@@ -1,0 +1,3 @@
+[2026-12-28 08:46:35.674Z] churn pid=960894 tag=M19-heavy-exithard OP=hard iters=20 work=64MB begin
+[2026-12-28 08:46:35.676Z] churn pid=960894 tag=M19-heavy-exithard workload done (ctx+alloc+stream+memcpy) — entering hard path
+[2026-12-28 08:46:35.676Z] churn pid=960894 tag=M19-heavy-exithard hard exit: _exit(0) bypassing runtime teardown

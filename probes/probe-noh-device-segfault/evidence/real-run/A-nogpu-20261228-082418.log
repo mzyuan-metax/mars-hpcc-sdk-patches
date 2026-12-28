@@ -1,0 +1,22 @@
+== case A: HC_VISIBLE_DEVICES empty ==
+hctlassex_no_device pid=935787 visible_mode=0 HC_VISIBLE_DEVICES=
+calling hctlassExHandleCreate...
+hctlassExHandleCreate -> status=0 handle=0x55bd40edd3b0
+handle destroyed
+EXIT clean (no segfault)
+[08:24:28.527][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:24:38.767][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:24:49.007][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:24:59.247][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:25:09.487][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:25:19.727][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:25:29.967][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:25:40.207][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:25:50.447][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:26:00.687][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:26:10.927][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:26:21.167][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:26:31.407][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:26:41.647][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:26:51.887][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+== case A rc=137 (signal 9) ==

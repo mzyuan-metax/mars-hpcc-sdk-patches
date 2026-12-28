@@ -1,0 +1,12 @@
+[2026-12-28 08:41:20.988Z] churn pid=956916 tag=M05-sync-idleholder OP=sync iters=10 work=64MB begin
+[2026-12-28 08:41:20.989Z] churn pid=956916 tag=M05-sync-idleholder iter 0 deviceSynchronize 0.001s
+[2026-12-28 08:41:20.989Z] churn pid=956916 tag=M05-sync-idleholder iter 1 deviceSynchronize 0.000s
+[2026-12-28 08:41:20.989Z] churn pid=956916 tag=M05-sync-idleholder iter 2 deviceSynchronize 0.000s
+[2026-12-28 08:41:20.989Z] churn pid=956916 tag=M05-sync-idleholder iter 3 deviceSynchronize 0.000s
+[2026-12-28 08:41:20.989Z] churn pid=956916 tag=M05-sync-idleholder iter 4 deviceSynchronize 0.000s
+[2026-12-28 08:41:20.989Z] churn pid=956916 tag=M05-sync-idleholder iter 5 deviceSynchronize 0.000s
+[2026-12-28 08:41:20.989Z] churn pid=956916 tag=M05-sync-idleholder iter 6 deviceSynchronize 0.000s
+[2026-12-28 08:41:20.989Z] churn pid=956916 tag=M05-sync-idleholder iter 7 deviceSynchronize 0.000s
+[2026-12-28 08:41:20.989Z] churn pid=956916 tag=M05-sync-idleholder iter 8 deviceSynchronize 0.000s
+[2026-12-28 08:41:20.989Z] churn pid=956916 tag=M05-sync-idleholder iter 9 deviceSynchronize 0.000s
+[2026-12-28 08:41:20.989Z] churn pid=956916 tag=M05-sync-idleholder OP=sync done total=0.001s — natural exit

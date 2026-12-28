@@ -1,0 +1,11 @@
+== variant CUDA_VISIBLE_DEVICES= empty ==
+hctlassex_no_device pid=939122 visible_mode=0 HC_VISIBLE_DEVICES=(unset)
+calling hctlassExHandleCreate...
+hctlassExHandleCreate -> status=0 handle=0x55e1e975f3b0
+handle destroyed
+EXIT clean (no segfault)
+[08:28:01.263][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:28:11.503][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:28:21.743][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:28:28.785][HTKW][E]queues.c                :858 : [htkwCreateQueueBlock][Hint]Retried ioctl create queue block succeed, gpu_id:45112 type:21.
+== rc=0 ==
