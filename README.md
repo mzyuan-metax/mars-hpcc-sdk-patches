@@ -1,8 +1,8 @@
-[中文版](README_CN.md)
-
 # mars-hpcc-sdk-patches
 
-# 1. Overview
+[中文版](README_CN.md)
+
+## 1. Overview
 
 Boundary-repair patch library for the Mars HTHPCC SDK: minimal-reproduction probes,
 equivalent surgeries, and header-level compatibility patches for known gaps in SDK
@@ -16,7 +16,7 @@ SDK-version branch (`sdk-<version>`) with a matching tag and Release. Vendor
 platform-level updates (new SDK) trigger probe-suite re-runs — stale conclusions are
 never carried over.
 
-## Versions
+### Versions
 
 sdk-patches carries its **own version number** (`0.x.0`, the `VERSION` file) independent
 of the SDK. Each release pairs a patch version with an SDK version; the `.run` name
@@ -26,11 +26,11 @@ encodes both (`mars-hpcc-sdk-patches-0.x.0-hpcc<SDK>-x86_64.run`).
 |---|---|---|
 | `main` | development line | patch families flat; probes + recipes |
 | `sdk-<version>` | SDK integration line | one per verified SDK line; receives merged releases (current: `sdk-3.10.2.6`) |
-| `v0.x.0` | release tag | each tested patch set; the consumer-facing reference (current: `v0.2.0`) |
+| `v0.x.0` | release tag | each tested patch set; the consumer-facing reference (current: `v0.3.0`) |
 
-# 2. Features
+## 2. Features
 
-**Patch families (5, all real-card verified at intake):**
+**Patch families (6, all real-card verified at intake):**
 
 - `cccl-transform-reduce` — equivalent-surgery package for the hcCUB
   `DeviceReduce::TransformReduce` generational gap (nested transform iterator +
@@ -42,15 +42,20 @@ encodes both (`mars-hpcc-sdk-patches-0.x.0-hpcc<SDK>-x86_64.run`).
   plus the `<cuda/cmath>` libcu++ umbrella header forwarding to the SDK's htcc-compatible
   `<cuda/std/cmath>` and supplying `cuda::ceil_div` (GAPS #14);
 - `rmm-cccl-decl-shim` — CCCL 3.6 declaration-level compat shim;
-- `cuda-bindings-standin` — platform stand-in for `cuda.bindings` driver/runtime.
+- `cuda-bindings-standin` — platform stand-in for `cuda.bindings` driver/runtime;
+- `nvjitlink-shim` — PTX/cubin JIT-link shim for the missing libnvJitLink (GAPS
+  #24): static symbol mapping + install wiring with marker-guarded idempotent
+  apply + unified declaration-surface stub headers + consumer guide; real-card
+  e2e PASS ×2 (LTOIR input path stays an honest dead end, gated).
 
 **Probes:** boundary-delineation probes with a regression gate — a gap disappearing
 auto-alerts "convert to supported" (xfail tracking precedent).
 
-**Recipes (6):** cross-version build-side workarounds — htcc visibility preset fix,
+**Recipes (8):** cross-version build-side workarounds — htcc visibility preset fix,
 int128 three-layer workaround, bf16 `tl.sum` fp32 accumulation, FP8/FP4 honest hardware
-gating, PTX→ROCm C++ substitution strategy, and the `__grid_constant__` empty-macro
-keyword workaround (GAPS #15).
+gating, PTX→ROCm C++ substitution strategy, the `__grid_constant__` empty-macro
+keyword workaround (GAPS #15), warp-64 cooperative_groups shuffle rewrite (GAPS
+#23), and htkw queue-block teardown-contention gating (GAPS #25/#26).
 
 **Distribution:** every verified patch set is packaged as a self-extracting `.run`
 installer that lays files out under **`/opt/hpcc-patches`** and wires the environment
@@ -61,7 +66,7 @@ through `/etc/profile.d/hpcc-patches.sh` (see §5).
 semantic paths only), hcFaiss SDK distribution channel (vendor package + our adapted
 CPU-route version both exist; channel confirmation tracked separately).
 
-# 3. Functionality
+## 3. Functionality
 
 - Apply a patch family from a consuming project's build system (idempotent, marker
   guarded; the SDK install tree is never modified);
@@ -70,10 +75,10 @@ CPU-route version both exist; channel confirmation tracked separately).
 - Track gap status in [GAPS.md](GAPS.md) (four-state ledger: supported / unsupported
   with concrete cause / tentatively-unsupported / convert-to-supported), cross-linked
   with the platform skills' known-gap queues;
-- Gap ledger: 22 items across three fixability classes — header-level fixable /
+- Gap ledger: 26 items across three fixability classes — header-level fixable /
   self-maintained source-line fixable / dead-end gating (see [GAPS.md](GAPS.md)).
 
-# 4. Prompt
+## 4. Prompt
 
 ```text
 Read GAPS.md and patches/README.md. Apply patch family <family> to the consuming
@@ -84,7 +89,7 @@ Respect the GPU release discipline (deploy → occupy → test → release).
 
 Full conventions: [AGENTS.md](AGENTS.md).
 
-# 5. Build & Install
+## 5. Build & Install
 
 This repository ships no binaries in-tree; artifacts are produced by packaging and
 applied either per-family or via the installer.
@@ -106,7 +111,7 @@ Detailed steps per family: `patches/README.md`.
 and `SDK_VERSION` are fail-fast inputs — placeholder tokens are rejected):
 
 ```bash
-SDK_VERSION=3.10.2.6 bash scripts/pack.sh
+SDK_VERSION=<SDK_VERSION> bash scripts/pack.sh
 # → dist/mars-hpcc-sdk-patches-<VERSION>-hpcc<SDK_VERSION>-x86_64.run  (+ .sha256)
 ```
 
@@ -125,7 +130,7 @@ The installer's `env.sh` exports `HPCC_PATCHES_HOME=/opt/hpcc-patches` and prepe
 `$HPCC_PATCHES_HOME/standin` to `PYTHONPATH`, so consuming projects pick up the
 compat headers and stand-ins with zero source changes.
 
-## Directory structure
+### Directory structure
 
 Repository layout (source of truth; `dist/` holds packaged artifacts, not tracked):
 
@@ -135,6 +140,7 @@ mars-hpcc-sdk-patches/
 │   ├── cccl-iota-diff/         # staged CCCL __int128 patch (GAPS #7)
 │   ├── cccl-transform-reduce/  # hcCUB TransformReduce equivalent surgery (GAPS #10)
 │   ├── cuda-bindings-standin/  # cuda.bindings platform stand-in
+│   ├── nvjitlink-shim/         # PTX/cubin JIT-link shim (GAPS #24)
 │   ├── mars-compat-headers/    # hc execution-policy aliases + <cuda/cmath> (GAPS #14)
 │   └── rmm-cccl-decl-shim/     # CCCL 3.6 declaration shim
 ├── recipes/            # cross-version build-side workarounds (markdown, no code)
@@ -146,7 +152,7 @@ mars-hpcc-sdk-patches/
 │   └── templates/      # install.sh / uninstall.sh / preflight.sh / env.sh
 ├── GAPS.md             # four-state gap ledger (cross-linked with platform skills)
 ├── AGENTS.md           # maintenance conventions
-└── VERSION             # patch package version (e.g. 0.2.0)
+└── VERSION             # patch package version (e.g. 0.3.0)
 ```
 
 Install-state layout under `/opt/hpcc-patches` (payload + installer-generated files):
@@ -161,7 +167,7 @@ Install-state layout under `/opt/hpcc-patches` (payload + installer-generated fi
 └── ...
 ```
 
-# 6. Verify
+## 6. Verify
 
 ```bash
 # real-card e2e for the surgery package (queue-aware runner scripts)
@@ -174,7 +180,7 @@ python3 probes/probe-tltrans-store/diag_transpose_gap.py
 # release discipline: ht-smi | tail -12  →  no process found
 ```
 
-# 7. Run (Demo)
+## 7. Run (Demo)
 
 A consuming project wires `mars-compat-headers` first on the include path so the
 NVIDIA-named execution policies resolve to the hc backend with zero source changes:
@@ -185,7 +191,7 @@ export CPLUS_INCLUDE_PATH="$REPO/patches/mars-compat-headers:$CPLUS_INCLUDE_PATH
 # then build the consuming project normally (htcc toolchain)
 ```
 
-# 8. Requirements
+## 8. Requirements
 
 - **Hardware**: Mars GPU.
 - **Software**: HTHPCC SDK ≥ 3.10.2.6; htcc toolchain on `PATH`; Python 3 for patch
@@ -193,7 +199,7 @@ export CPLUS_INCLUDE_PATH="$REPO/patches/mars-compat-headers:$CPLUS_INCLUDE_PATH
 - **Verification environment**: air-gapped real-card machine (GPU test-cycle
   discipline applies: deploy → occupy → test → release).
 
-# 9. Releases
+## 9. Releases
 
 Releases are **incremental**: a tested patch set bumps `VERSION`, packages a `.run`, and
 is tagged `v0.x.0` (the consumer-facing reference). Each release merges into the current
@@ -203,8 +209,9 @@ is tagged `v0.x.0` (the consumer-facing reference). Each release merges into the
 | Tag | Package | SDK | Assets |
 |---|---|---|---|
 | `v0.2.0` | 0.2.0 | 3.10.2.6 | `mars-hpcc-sdk-patches-0.2.0-hpcc3.10.2.6-x86_64.run` + `.sha256` (GitHub + Gitee) |
+| `v0.3.0` | 0.3.0 | 3.10.2.6 | `mars-hpcc-sdk-patches-0.3.0-hpcc3.10.2.6-x86_64.run` + `.sha256` (GitHub + Gitee) |
 
-# Disclaimer / 免责声明
+## Disclaimer / 免责声明
 
 本仓库代码基于上游开源项目适配修改，仅供研究测试使用。运行产生的任何系统异常、GPU 硬件损坏、数据丢失等风险，均由使用者自行承担，仓库维护者不承担相关责任。使用即表示同意本声明。联系邮箱：labelnet@foxmail.com。
 
