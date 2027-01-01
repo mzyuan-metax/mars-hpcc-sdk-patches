@@ -1,0 +1,26 @@
+== concurrent: N=8 op=exit dev=0 ==
+| Process:                                                                        |
+|  GPU                    PID         Process Name                 GPU Memory     |
+|                                                                  Usage(MiB)     |
+|=================================================================================|
+|  1                   964698         python                       272            |
++---------------------------------------------------------------------------------+
+
+End of Log
+prog-1 pid=965163 rc=0 type21=0
+prog-2 pid=965164 rc=0 type21=0
+prog-3 pid=965165 rc=0 type21=0
+prog-4 pid=965166 rc=0 type21=0
+prog-5 pid=965167 rc=0 type21=0
+prog-6 pid=965168 rc=0 type21=0
+prog-7 pid=965169 rc=0 type21=0
+prog-8 pid=965170 rc=0 type21=0
+== TOTAL: type21=0 retry=0 succeed=0 hang=0 → /home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/evidence/concurrent-20261228-085213/summary.log
+| Process:                                                                        |
+|  GPU                    PID         Process Name                 GPU Memory     |
+|                                                                  Usage(MiB)     |
+|=================================================================================|
+|  1                   964698         python                       272            |
++---------------------------------------------------------------------------------+
+
+End of Log

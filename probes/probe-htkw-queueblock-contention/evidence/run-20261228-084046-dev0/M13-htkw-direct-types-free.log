@@ -1,0 +1,28 @@
+--- type 1
+handle_probe pid=958520 type=1 node=0 attempts=1
+symbols: open=0x7f1f0cc1af70 createQueueBlock=0x7f1f0cc1deb0 destroy=0x7f1f0cc1dea0 query=0x7f1f0cc1ca30 close=0x7f1f0cc1b620
+htkwOpenHTCD -> 0
+htkwQueryQueue(node=0,type=1) -> 5 (0.000s)
+attempt 0: htkwCreateQueueBlock(type=1) -> 5 (0.000s)
+handle_probe done
+--- type 2
+handle_probe pid=958528 type=2 node=0 attempts=1
+symbols: open=0x7f159081af70 createQueueBlock=0x7f159081deb0 destroy=0x7f159081dea0 query=0x7f159081ca30 close=0x7f159081b620
+htkwOpenHTCD -> 0
+htkwQueryQueue(node=0,type=2) -> 5 (0.000s)
+attempt 0: htkwCreateQueueBlock(type=2) -> 5 (0.000s)
+handle_probe done
+--- type 21
+handle_probe pid=958558 type=21 node=0 attempts=1
+symbols: open=0x7fefcb61af70 createQueueBlock=0x7fefcb61deb0 destroy=0x7fefcb61dea0 query=0x7fefcb61ca30 close=0x7fefcb61b620
+htkwOpenHTCD -> 0
+htkwQueryQueue(node=0,type=21) -> 5 (0.000s)
+attempt 0: htkwCreateQueueBlock(type=21) -> 5 (0.000s)
+handle_probe done
+--- type 22
+handle_probe pid=958624 type=22 node=0 attempts=1
+symbols: open=0x7f81cf21af70 createQueueBlock=0x7f81cf21deb0 destroy=0x7f81cf21dea0 query=0x7f81cf21ca30 close=0x7f81cf21b620
+htkwOpenHTCD -> 0
+htkwQueryQueue(node=0,type=22) -> 5 (0.000s)
+attempt 0: htkwCreateQueueBlock(type=22) -> 5 (0.000s)
+handle_probe done

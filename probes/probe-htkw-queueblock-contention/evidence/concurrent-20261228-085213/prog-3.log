@@ -1,0 +1,3 @@
+[2026-12-28 08:52:13.262Z] churn pid=965165 tag=conc-3 OP=exit iters=20 work=64MB begin
+[2026-12-28 08:52:13.264Z] churn pid=965165 tag=conc-3 workload done (ctx+alloc+stream+memcpy) — entering exit path
+[2026-12-28 08:52:13.264Z] churn pid=965165 tag=conc-3 returning from main — natural teardown begins

@@ -1,0 +1,3 @@
+[2026-12-28 08:46:21.312Z] churn pid=960694 tag=M17-exithard-idleholder OP=hard iters=20 work=64MB begin
+[2026-12-28 08:46:21.315Z] churn pid=960694 tag=M17-exithard-idleholder workload done (ctx+alloc+stream+memcpy) — entering hard path
+[2026-12-28 08:46:21.315Z] churn pid=960694 tag=M17-exithard-idleholder hard exit: _exit(0) bypassing runtime teardown

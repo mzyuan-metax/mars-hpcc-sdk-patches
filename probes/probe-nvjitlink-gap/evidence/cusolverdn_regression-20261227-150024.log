@@ -1,0 +1,54 @@
+[2026-12-27 15:00:24Z] == cuSolverDn 回归 run 段（20261227-150024，GPU 排队纪律）==
+[2026-12-27 15:00:24Z] == cuSolverDn 回归 run 段（20261227-150024，GPU 排队纪律）==
+[2026-12-27 15:00:24Z] NMI baseline_err_count=0（本段只判新增）
+[2026-12-27 15:00:24Z] NMI baseline_err_count=0（本段只判新增）
+[2026-12-27 15:00:24Z] GPU 0 空闲（第 1 轮）
+[2026-12-27 15:00:24Z] GPU 0 空闲（第 1 轮）
+[2026-12-27 15:00:24Z] --- run r1 启动（gpu-run -g 1 -t 600，HPCC_VISIBLE_DEVICES=0）---
+[2026-12-27 15:00:24Z] --- run r1 启动（gpu-run -g 1 -t 600，HPCC_VISIBLE_DEVICES=0）---
+[2026-12-27 15:00:26Z] --- run r1 结束 rc=0 ---
+[2026-12-27 15:00:26Z] --- run r1 结束 rc=0 ---
+step 5: solve A*x = b 
+timing: cholesky =   0.039047 sec
+step 6: evaluate residual
+|b - A*x| = 1.278977E-13 
+|A| = 1.600000E+01 
+|x| = 2.357708E+01 
+|b - A*x|/(|A|*|x|) = 3.390413E-16 
+gpu-run: END rc=0 :: ./cuSolverDn_LinearSolver -file gr_900_900_crg.mtx
+step 5: solve A*x = b 
+timing: cholesky =   0.039047 sec
+step 6: evaluate residual
+|b - A*x| = 1.278977E-13 
+|A| = 1.600000E+01 
+|x| = 2.357708E+01 
+|b - A*x|/(|A|*|x|) = 3.390413E-16 
+gpu-run: END rc=0 :: ./cuSolverDn_LinearSolver -file gr_900_900_crg.mtx
+[2026-12-27 15:00:31Z] --- run r2 启动（gpu-run -g 1 -t 600，HPCC_VISIBLE_DEVICES=0）---
+[2026-12-27 15:00:31Z] --- run r2 启动（gpu-run -g 1 -t 600，HPCC_VISIBLE_DEVICES=0）---
+[2026-12-27 15:00:34Z] --- run r2 结束 rc=0 ---
+[2026-12-27 15:00:34Z] --- run r2 结束 rc=0 ---
+step 5: solve A*x = b 
+timing: cholesky =   0.038659 sec
+step 6: evaluate residual
+|b - A*x| = 1.278977E-13 
+|A| = 1.600000E+01 
+|x| = 2.357708E+01 
+|b - A*x|/(|A|*|x|) = 3.390413E-16 
+gpu-run: END rc=0 :: ./cuSolverDn_LinearSolver -file gr_900_900_crg.mtx
+step 5: solve A*x = b 
+timing: cholesky =   0.038659 sec
+step 6: evaluate residual
+|b - A*x| = 1.278977E-13 
+|A| = 1.600000E+01 
+|x| = 2.357708E+01 
+|b - A*x|/(|A|*|x|) = 3.390413E-16 
+gpu-run: END rc=0 :: ./cuSolverDn_LinearSolver -file gr_900_900_crg.mtx
+[2026-12-27 15:00:34Z] 复跑达标判定：r1=0 r2=0
+[2026-12-27 15:00:34Z] 复跑达标判定：r1=0 r2=0
+[2026-12-27 15:00:37Z] 释放复核：GPU 0 Process 段 PIDs='无'（无本探针残留）
+[2026-12-27 15:00:37Z] 释放复核：GPU 0 Process 段 PIDs='无'（无本探针残留）
+[2026-12-27 15:00:37Z] NMI now=0（新增 0；判据=新增 0）
+[2026-12-27 15:00:37Z] NMI now=0（新增 0；判据=新增 0）
+[2026-12-27 15:00:37Z] == done: <repo>/probes/probe-nvjitlink-gap/evidence/cusolverdn_regression-20261227-150024.log（r1 rc=0）==
+[2026-12-27 15:00:37Z] == done: <repo>/probes/probe-nvjitlink-gap/evidence/cusolverdn_regression-20261227-150024.log（r1 rc=0）==

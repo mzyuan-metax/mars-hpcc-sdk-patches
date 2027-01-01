@@ -1,0 +1,6 @@
+cell	holder	cmd	rc	elapsed_s	type21_lines	retry_lines	hang	verdict
+M17-exithard-idleholder	idle	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op hard --device 0 --tag M17-exithard-idleholder --work-mb 64	0	1	0	0	no	CLEAN
+M18-heavy-exit	idle	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op exit --device 0 --tag M18-heavy-exit --work-mb 64	0	1	0	0	no	CLEAN
+M19-heavy-exithard	idle	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op hard --device 0 --tag M19-heavy-exithard --work-mb 64	0	1	0	0	no	CLEAN
+M20-heavy-hctlassex	idle	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/../probe-noh-device-segfault/bin/hctlassex_no_device	0	1	0	0	no	CLEAN
+M21-heavy-busy-exit	busy	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op exit --device 0 --tag M21-heavy-busy-exit --work-mb 64	0	1	0	0	no	CLEAN

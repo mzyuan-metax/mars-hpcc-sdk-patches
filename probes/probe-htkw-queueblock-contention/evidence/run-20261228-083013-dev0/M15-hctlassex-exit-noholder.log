@@ -1,0 +1,14 @@
+hctlassex_no_device pid=945962 visible_mode=0 HC_VISIBLE_DEVICES=(unset)
+calling hctlassExHandleCreate...
+hctlassExHandleCreate -> status=0 handle=0x55d0e62a33b0
+handle destroyed
+EXIT clean (no segfault)
+[08:31:02.511][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:31:12.751][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:31:22.991][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:31:33.231][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:31:43.471][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:31:53.711][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:32:03.951][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:32:14.191][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:32:18.532][HTKW][E]queues.c                :858 : [htkwCreateQueueBlock][Hint]Retried ioctl create queue block succeed, gpu_id:45112 type:21.

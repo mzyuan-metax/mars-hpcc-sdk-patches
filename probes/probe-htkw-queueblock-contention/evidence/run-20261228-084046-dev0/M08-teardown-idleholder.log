@@ -1,0 +1,4 @@
+[2026-12-28 08:41:42.480Z] churn pid=957273 tag=M08-teardown-idleholder OP=teardown iters=20 work=64MB begin
+[2026-12-28 08:41:42.482Z] churn pid=957273 tag=M08-teardown-idleholder workload done (ctx+alloc+stream+memcpy) — entering teardown path
+[2026-12-28 08:41:42.483Z] churn pid=957273 tag=M08-teardown-idleholder explicit destroy done 0.001s — now natural exit
+[2026-12-28 08:41:42.483Z] churn pid=957273 tag=M08-teardown-idleholder returning from main — natural teardown begins

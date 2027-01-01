@@ -1,0 +1,5 @@
+[2026-12-28 08:43:36.716Z] holder pid=958996 START device=0 hold=600s busy=0 alloc=256MB
+[2026-12-28 08:43:36.774Z] holder pid=958996 ctx created id-unknown
+[2026-12-28 08:43:36.776Z] holder pid=958996 alloc 256MiB + initial memcpy done
+[2026-12-28 08:43:41.773Z] holder pid=958996 STOP reason=signal busy_iters=0 — releasing context
+[2026-12-28 08:43:41.773Z] holder pid=958996 EXIT clean

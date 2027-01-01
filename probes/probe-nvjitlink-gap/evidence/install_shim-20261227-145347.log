@@ -1,0 +1,46 @@
+== 探针 D-1：shim 安装接线（20261227-145347）==
+host: Linux 5.15.0-119-generic
+prefix(staging): <repo>/probes/probe-nvjitlink-gap/work/shim-install
+
+--- [1] 首次应用（预期 APPLIED）---
+== nvjitlink-shim 应用（prefix=<repo>/probes/probe-nvjitlink-gap/work/shim-install / sdk=/opt/hpcc）==
+-- 核验 --
+nvJitLink* 导出符号数: 17
+SONAME:  SONAME libnvJitLink.so
+NEEDED:  0x0000000000000001 (NEEDED)             Shared library: [libhcruntime.so]  0x0000000000000001 (NEEDED)             Shared library: [libc.so.6] 
+APPLIED: <repo>/probes/probe-nvjitlink-gap/work/shim-install/lib/libnvJitLink.so + <repo>/probes/probe-nvjitlink-gap/work/shim-install/include/nvJitLink.h（marker: <repo>/probes/probe-nvjitlink-gap/work/shim-install/.MARS-PATCH-NVJITLINK-SHIM）
+rc=0
+
+--- [2] 幂等复跑（预期 SKIP）---
+SKIP: <repo>/probes/probe-nvjitlink-gap/work/shim-install/.MARS-PATCH-NVJITLINK-SHIM 在位且源指纹一致（ac73fba4b242c56febf24240460f93a5f270df234e933a9c327e7fadc4c8a688）——已应用，幂等跳过
+rc=0
+
+--- [3] 安装态落位核验 ---
+<repo>/probes/probe-nvjitlink-gap/work/shim-install/include:
+total 16
+drwxrwxr-x 2 test test 4096 Dec 27 14:53 .
+drwxrwxr-x 4 test test 4096 Dec 27 14:53 ..
+-rw-r--r-- 1 test test 6409 Dec 27 14:53 nvJitLink.h
+
+<repo>/probes/probe-nvjitlink-gap/work/shim-install/lib:
+total 32
+drwxrwxr-x 2 test test  4096 Dec 27 14:53 .
+drwxrwxr-x 4 test test  4096 Dec 27 14:53 ..
+-rwxrwxr-x 1 test test 21256 Dec 27 14:53 libnvJitLink.so
+marker:
+family=nvjitlink-shim
+marker=MARS-PATCH-NVJITLINK-SHIM
+source_sha256=ac73fba4b242c56febf24240460f93a5f270df234e933a9c327e7fadc4c8a688
+sdk_root=/opt/hpcc
+applied_at=2026-12-27T14:53:47Z
+SONAME:   SONAME               libnvJitLink.so
+NEEDED:  0x0000000000000001 (NEEDED)             Shared library: [libhcruntime.so]  0x0000000000000001 (NEEDED)             Shared library: [libc.so.6] 
+符号面: 17 个 nvJitLink* 导出
+header: 统一声明面同源一致（PASS）
+
+--- [4] env.sh LD_LIBRARY_PATH 注入幂等（source 两次）---
+LD_LIBRARY_PATH 注入: PASS
+幂等（不叠加）: PASS
+
+RESULT: PASS（安装接线 + marker 幂等 + 落位核验）
+== done: <repo>/probes/probe-nvjitlink-gap/evidence/install_shim-20261227-145347.log ==

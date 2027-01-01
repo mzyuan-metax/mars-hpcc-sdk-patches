@@ -14,6 +14,7 @@
 | `mars-compat-headers/` | hcThrust 命名空间/执行策略代际差（#9 消费侧） | include 路径头部覆盖头（execution_policy.h 别名族） | cudf-mars | ✅ 真机验证 |
 | `rmm-cccl-decl-shim/` | CCCL 3.6 声明级兼容（#7/#9 同族） | 单头 shim | rmm-mars | ✅ 真机验证 |
 | `cuda-bindings-standin/` | cuda.bindings 平台替身（运行时绑定） | Python 绑定替身层 | rmm-mars | ✅ 真机验证 |
+| `nvjitlink-shim/` | libnvJitLink / nvJitLink.h 缺失（#24 ②段） | libnvJitLink.so shim（官方枚举 + 直链原生链接面；apply_shim.sh 安装接线 + 统一声明面桩头配套） | cuda-samples jitLto / cudf-mars librtcx | ✅ 生产化（探针 B 真机 e2e PASS ×2 + 探针 D 消费方级验证） |
 
 ## 各族速览
 
@@ -48,3 +49,17 @@ cub/ / format/ / nvJitLink.h / cccl_mars_builtins.h 兼容面。
 ### cuda-bindings-standin/
 `cuda.bindings`（driver/runtime Python 绑定）平台替身层——上游 cuda.bindings 在
 Mars 平台的等价实现（rmm wheel 随附分发）。
+
+### nvjitlink-shim/
+libnvJitLink / nvJitLink.h 发行面缺失（GAPS #24 ②段，**确证可行**）的
+**libnvJitLink.so 平台 shim**：统一声明面桩头（官方枚举）+ 17 个官方符号，直链平台运行时原生
+链接面（hcLink/hcrtc 族）；LTOIR/LTO 面按 ③ 死路门控配方诚实失败（无静默假
+成功）。**生产化**——探针 B 真机验证（e2e 端到端 PASS ×2，链接→加载→
+执行→数值精确一致，2026-12-27）+ 生产化迭代（apply_shim.sh 安装接线 +
+MARS-PATCH-NVJITLINK-SHIM marker 幂等、选项面完整化 + 错误码语义化、桩头升级
+「声明面 + 官方枚举」与 shim 配套、消费方接入指南、探针 D 消费方级验证）。
+消费方口径：真 NV PTX 文本不被平台接受（内容嗅探拒绝）——须先经
+平台 rtc/AOT 转平台容器形态。探针互链 `probes/probe-nvjitlink-gap/`；ROCm 模式
+参照调研已完成并对照（shim 骨架与语义层经探针 B 真机实证一致，无需额外整改；
+NV PTX 文本/CUBIN 输入消费死路已按 DE-004 入册，入册 PR 另行在途）。
+详见包内 `README.md`。

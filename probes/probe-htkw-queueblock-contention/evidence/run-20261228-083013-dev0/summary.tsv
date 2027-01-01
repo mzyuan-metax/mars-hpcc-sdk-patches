@@ -1,0 +1,5 @@
+cell	holder	cmd	rc	elapsed_s	type21_lines	retry_lines	hang	verdict
+M00-baseline-exit	none	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/churn --op exit --device 0 --tag M00-baseline-exit --work-mb 64	0	1	0	0	no	CLEAN
+M12-htkw-direct-free	none	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/handle_probe --type 21 --attempts 3	0	4	0	0	no	CLEAN
+M13-htkw-direct-types-free	none	bash -c for t in 1 2 21 22; do echo '--- type '$t; '/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/bin/handle_probe' --type $t --attempts 1; done	0	6	0	0	no	CLEAN
+M15-hctlassex-exit-noholder	none	/home/test/issue4-htkw-probe/probe-htkw-queueblock-contention/../probe-noh-device-segfault/bin/hctlassex_no_device	0	87	9	8	no	TYPE21-RETRY

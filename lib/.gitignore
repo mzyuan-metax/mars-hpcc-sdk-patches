@@ -1,0 +1,6 @@
+# lib/ —— 安装态库落位目录（库放置路径规范，族 README「安装接线」节）
+# 当前成员：libnvJitLink.so（nvjitlink-shim 补丁族——apply_shim.sh 构建安装，
+# 不预编译入仓：shim 绑定目标机 SDK 原生面，构建动作在安装期完成）。
+# env.sh / profile.d 注入 LD_LIBRARY_PATH=$HPCC_PATCHES_HOME/lib。
+*
+!.gitignore

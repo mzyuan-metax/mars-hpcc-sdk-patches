@@ -1,0 +1,22 @@
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder OP=ctx iters=20 work=64MB begin
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 0 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 1 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 2 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 3 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 4 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 5 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 6 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 7 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 8 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 9 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 10 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 11 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 12 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 13 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 14 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 15 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 16 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 17 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 18 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder iter 19 ctx create+destroy 0.000s
+[2026-12-28 08:40:52.377Z] churn pid=956396 tag=M01-ctx-idleholder OP=ctx done total=0.000s — natural exit

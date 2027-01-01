@@ -1,0 +1,8 @@
+gpu-run: START g=1 mode=no-compile (high) cap=90% quota=3cores timeout=600s :: ./e2e_consumer 0
+Running scope as unit: run-r9eb0c68ac69041969e0cbbe10a6ad472.scope
+[e2e] device=0 CC=10.0
+[e2e] rtc bitcode size=7680 magic=ÞÀ
+[e2e] linked cubin size=7680 magic=ÞÀ
+[e2e] n=65536 mismatches=0 maxerr=0.000e+00 sample: c[0]=16384.0000 expect=16384.0000
+RESULT: PASS
+gpu-run: END rc=0 :: ./e2e_consumer 0
