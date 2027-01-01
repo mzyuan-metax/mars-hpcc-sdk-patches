@@ -1,0 +1,17 @@
+[2026-12-28 08:30:41.086Z] holder pid=945692 START device=0 hold=600s busy=0 alloc=256MB
+[2026-12-28 08:30:41.141Z] holder pid=945692 ctx created id-unknown
+[08:30:51.247][HTKW][E]queues.c              alloc 256MiB + initial memcpy done
+[2026-12-28 08:32:26.921Z] holder pid=945194 STOP reason=timeout busy_iters=0 — releasing context
+[2026-12-28 08:32:26.921Z] holder pid=945194 EXIT clean
+create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:31:11.727][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:31:21.967][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:31:32.207][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:31:42.447][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:31:52.687][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:32:02.927][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:32:13.167][HTKW][E]queues.c                :844 : [htkwCreateQueueBlock][Hint]ioctl create queue block timeout, gpu_id:45112 type:21. Retrying.
+[08:32:17.492][HTKW][E]queues.c                :858 : [htkwCreateQueueBlock][Hint]Retried ioctl create queue block succeed, gpu_id:45112 type:21.
+[2026-12-28 08:32:17.494Z] holder pid=945692 alloc 256MiB + initial memcpy done
+[2026-12-28 08:32:50.629Z] holder pid=945692 STOP reason=signal busy_iters=0 — releasing context
+[2026-12-28 08:32:50.630Z] holder pid=945692 EXIT clean

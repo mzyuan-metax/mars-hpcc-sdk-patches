@@ -1,0 +1,22 @@
+[2026-12-28 08:41:13.813Z] churn pid=956735 tag=M04-memcpy-idleholder OP=memcpy iters=20 work=64MB begin
+[2026-12-28 08:41:13.816Z] churn pid=956735 tag=M04-memcpy-idleholder iter 0 memcpy 1MiB x2 + sync 0.002s
+[2026-12-28 08:41:13.816Z] churn pid=956735 tag=M04-memcpy-idleholder iter 1 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.816Z] churn pid=956735 tag=M04-memcpy-idleholder iter 2 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.816Z] churn pid=956735 tag=M04-memcpy-idleholder iter 3 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.817Z] churn pid=956735 tag=M04-memcpy-idleholder iter 4 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.817Z] churn pid=956735 tag=M04-memcpy-idleholder iter 5 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.817Z] churn pid=956735 tag=M04-memcpy-idleholder iter 6 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.817Z] churn pid=956735 tag=M04-memcpy-idleholder iter 7 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.817Z] churn pid=956735 tag=M04-memcpy-idleholder iter 8 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.817Z] churn pid=956735 tag=M04-memcpy-idleholder iter 9 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.818Z] churn pid=956735 tag=M04-memcpy-idleholder iter 10 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.818Z] churn pid=956735 tag=M04-memcpy-idleholder iter 11 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.818Z] churn pid=956735 tag=M04-memcpy-idleholder iter 12 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.818Z] churn pid=956735 tag=M04-memcpy-idleholder iter 13 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.818Z] churn pid=956735 tag=M04-memcpy-idleholder iter 14 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.819Z] churn pid=956735 tag=M04-memcpy-idleholder iter 15 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.819Z] churn pid=956735 tag=M04-memcpy-idleholder iter 16 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.819Z] churn pid=956735 tag=M04-memcpy-idleholder iter 17 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.819Z] churn pid=956735 tag=M04-memcpy-idleholder iter 18 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.819Z] churn pid=956735 tag=M04-memcpy-idleholder iter 19 memcpy 1MiB x2 + sync 0.000s
+[2026-12-28 08:41:13.819Z] churn pid=956735 tag=M04-memcpy-idleholder OP=memcpy done total=0.006s — natural exit

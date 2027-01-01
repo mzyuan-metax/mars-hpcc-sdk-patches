@@ -1,0 +1,51 @@
+[2026-12-27 15:00:37Z] == 探针 D-6：消费方级 e2e（安装态，20261227-150037）==
+[2026-12-27 15:00:37Z] == 探针 D-6：消费方级 e2e（安装态，20261227-150037）==
+[2026-12-27 15:00:37Z] --- 构建 e2e_minimal（-L<repo>/probes/probe-nvjitlink-gap/work/shim-install/lib -lnvJitLink 安装态链接）---
+[2026-12-27 15:00:37Z] --- 构建 e2e_minimal（-L<repo>/probes/probe-nvjitlink-gap/work/shim-install/lib -lnvJitLink 安装态链接）---
+[2026-12-27 15:00:37Z] build rc=0（NEEDED 核验：）
+[2026-12-27 15:00:37Z] build rc=0（NEEDED 核验：）
+ 0x0000000000000001 (NEEDED)             Shared library: [libnvJitLink.so]  0x0000000000000001 (NEEDED)             Shared library: [libhcruntime.so]  0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]  0x0000000000000001 (NEEDED)             Shared library: [libnvJitLink.so]  0x0000000000000001 (NEEDED)             Shared library: [libhcruntime.so]  0x0000000000000001 (NEEDED)             Shared library: [libc.so.6] 
+	libnvJitLink.so => <repo>/probes/probe-nvjitlink-gap/work/shim-install/lib/libnvJitLink.so (0x00007f3cd34fc000)
+	libnvJitLink.so => <repo>/probes/probe-nvjitlink-gap/work/shim-install/lib/libnvJitLink.so (0x00007f3cd34fc000)
+[2026-12-27 15:00:37Z] NMI baseline_err_count=0（本段只判新增）
+[2026-12-27 15:00:37Z] NMI baseline_err_count=0（本段只判新增）
+[2026-12-27 15:00:37Z] GPU 0 空闲（第 1 轮）
+[2026-12-27 15:00:37Z] GPU 0 空闲（第 1 轮）
+[2026-12-27 15:00:37Z] --- run r1 启动（gpu-run -g 1 -t 600，HPCC_VISIBLE_DEVICES=0）---
+[2026-12-27 15:00:37Z] --- run r1 启动（gpu-run -g 1 -t 600，HPCC_VISIBLE_DEVICES=0）---
+[2026-12-27 15:00:37Z] --- run r1 结束 rc=0 ---
+[2026-12-27 15:00:37Z] --- run r1 结束 rc=0 ---
+[e2e] device=0 CC=10.0
+[e2e] rtc bitcode size=7680 magic=��
+[e2e] linked cubin size=7680 magic=��
+[e2e] n=65536 mismatches=0 maxerr=0.000e+00 sample: c[0]=16384.0000 expect=16384.0000
+RESULT: PASS
+gpu-run: END rc=0 :: ./e2e_consumer 0
+[e2e] device=0 CC=10.0
+[e2e] rtc bitcode size=7680 magic=��
+[e2e] linked cubin size=7680 magic=��
+[e2e] n=65536 mismatches=0 maxerr=0.000e+00 sample: c[0]=16384.0000 expect=16384.0000
+RESULT: PASS
+gpu-run: END rc=0 :: ./e2e_consumer 0
+[2026-12-27 15:00:42Z] --- run r2 启动（gpu-run -g 1 -t 600，HPCC_VISIBLE_DEVICES=0）---
+[2026-12-27 15:00:42Z] --- run r2 启动（gpu-run -g 1 -t 600，HPCC_VISIBLE_DEVICES=0）---
+[2026-12-27 15:00:42Z] --- run r2 结束 rc=0 ---
+[2026-12-27 15:00:42Z] --- run r2 结束 rc=0 ---
+[e2e] device=0 CC=10.0
+[e2e] rtc bitcode size=7680 magic=��
+[e2e] linked cubin size=7680 magic=��
+[e2e] n=65536 mismatches=0 maxerr=0.000e+00 sample: c[0]=16384.0000 expect=16384.0000
+RESULT: PASS
+gpu-run: END rc=0 :: ./e2e_consumer 0
+[e2e] device=0 CC=10.0
+[e2e] rtc bitcode size=7680 magic=��
+[e2e] linked cubin size=7680 magic=��
+[e2e] n=65536 mismatches=0 maxerr=0.000e+00 sample: c[0]=16384.0000 expect=16384.0000
+RESULT: PASS
+gpu-run: END rc=0 :: ./e2e_consumer 0
+[2026-12-27 15:00:45Z] 释放复核：GPU 0 Process 段 PIDs='无'（无本探针残留）
+[2026-12-27 15:00:45Z] 释放复核：GPU 0 Process 段 PIDs='无'（无本探针残留）
+[2026-12-27 15:00:45Z] NMI now=0（新增 0；判据=新增 0）
+[2026-12-27 15:00:45Z] NMI now=0（新增 0；判据=新增 0）
+[2026-12-27 15:00:45Z] == done: <repo>/probes/probe-nvjitlink-gap/evidence/consumer_e2e_gpu-20261227-150037.log（r1 rc=0）==
+[2026-12-27 15:00:45Z] == done: <repo>/probes/probe-nvjitlink-gap/evidence/consumer_e2e_gpu-20261227-150037.log（r1 rc=0）==

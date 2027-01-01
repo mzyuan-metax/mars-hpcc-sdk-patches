@@ -1,0 +1,50 @@
+== 探针 C1b：IR 注入面定界（2026-12-27T19:00:15+08:00）==
+--- D1：-hpcc-device-input=<真源> 输出形态 ---
+===== [D1-device-input-cpp] =====
+$ timeout 90 /opt/hpcc/htgpu_llvm/bin/htcc -hpcc-device-input=<scratch>/work/dev_kernel.cpp -c -o <scratch>/work/d1.o
+----- rc=0
+
+NOTE: 预期：输出=设备 fatbc bundle（非 ELF；与 -fatbc 产物同形态）
+<scratch>/work/d1.o: data
+--- D2：-hpcc-device-input=<.ll/.bc> 回退行为复核 ---
+===== [D2-device-input-ll] =====
+$ timeout 60 /opt/hpcc/htgpu_llvm/bin/htcc -hpcc-device-input=<scratch>/work/probe_c_min.ll -c -o <scratch>/work/d2_ll.o
+----- rc=0
+
+===== [D2-device-input-bc] =====
+$ timeout 60 /opt/hpcc/htgpu_llvm/bin/htcc -hpcc-device-input=<scratch>/work/probe_c_min.bc -c -o <scratch>/work/d2_bc.o
+----- rc=0
+
+NOTE: 预期：ARCv3 回退桩（仅 hcDeviceMemoryInfo；probe_add 不出现）
+0000000000000000 V hcDeviceMemoryInfo
+  Machine:                           Synopsys ARCv3 64-bit processor
+--- D3：-hpcc-device-lib=<.bc> 注入槽位消费核定 ---
+===== [D3-lib-inject-emit-llvm] =====
+$ timeout 120 /opt/hpcc/htgpu_llvm/bin/htcc -x hpcc -offload-arch=htcore1000 <scratch>/work/dev_kernel.cpp --hpcc-device-lib-path=<scratch>/work -hpcc-device-lib=probe_c_min.bc -emit-llvm -S -o <scratch>/work/d3_ir.ll
+----- rc=0
+
+===== [D3-lib-inject-fatbc] =====
+$ timeout 120 /opt/hpcc/htgpu_llvm/bin/htcc -x hpcc -offload-arch=htcore1000 <scratch>/work/dev_kernel.cpp --hpcc-device-lib-path=<scratch>/work -hpcc-device-lib=probe_c_min.bc -fkeep-device-symbols -fatbc -o <scratch>/work/d3.hcfb
+----- rc=0
+
+--- D3 对照：无注入（默认 kernellib）最终 IR ---
+===== [D3-base-emit-llvm] =====
+$ timeout 120 /opt/hpcc/htgpu_llvm/bin/htcc -x hpcc -offload-arch=htcore1000 <scratch>/work/dev_kernel.cpp -emit-llvm -S -o <scratch>/work/d3_base.ll
+----- rc=0
+
+NOTE: 判据：grep probe_add 三份产物——注入 IR 的普通函数若存活应出现；
+NOTE: 实测预期=0 命中（普通函数被 DCE/非 kernel 标记丢弃；槽位本身被消费——
+NOTE: 对照 d3_ir.ll 显著小于 d3_base.ll，因默认 kernellib 被替换）
+NOTE: d3_ir.ll probe_add hits=0
+NA probe_dev hits=5 size=12453
+NOTE: d3_base.ll probe_add hits=0
+NA probe_dev hits=5 size=21376
+NOTE: d3.hcfb probe_add hits=0
+NA probe_dev hits=7 size=26252
+--- D4：对照组 -x hpcc 设备管线在位 ---
+===== [D4-fatbc-baseline] =====
+$ timeout 120 /opt/hpcc/htgpu_llvm/bin/htcc -x hpcc -offload-arch=htcore1000 <scratch>/work/dev_kernel.cpp -fatbc -o <scratch>/work/d4.hcfb
+----- rc=0
+
+NOTE: 预期：d4.hcfb 在位（设备管线基线；对比 D3 注入产物判 IR 消费与否）
+-rw-r--r-- 1 user user 26196 Dec 27 19:00 <scratch>/work/d4.hcfb

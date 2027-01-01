@@ -1,0 +1,3 @@
+[2026-12-28 08:40:46.235Z] churn pid=956284 tag=M00-baseline-exit OP=exit iters=20 work=64MB begin
+[2026-12-28 08:40:46.237Z] churn pid=956284 tag=M00-baseline-exit workload done (ctx+alloc+stream+memcpy) — entering exit path
+[2026-12-28 08:40:46.237Z] churn pid=956284 tag=M00-baseline-exit returning from main — natural teardown begins

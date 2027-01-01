@@ -37,6 +37,9 @@
 | `probe-asm-constraint-matrix/` | #6 htcc asm 约束面 | r/l/h/f/d × 32/64 位逐格编译定界 | ✅ 已建 + 真机取证（**仅 `r` 识别，l/h/f/d 全拒**——GAPS #6 确认+扩展；指令层噪声独立轴；见包内 README） |
 | `probe-tuple-assignment-wall/` | #9 hcThrust tuple 墙 | 4 格 tuple 操作（构造/operator=/zip/traits）× htcc/g++ 对照 | ✅ 已建 + 真机取证（**最小 tuple 操作不触发**——定界收窄，真实触发依赖复杂实例化链；见包内 README） |
 | `probe-bf16-tlsum/` | #2 hcTriton bf16 tl.sum | 最小 Triton kernel（bf16 vs fp16 vs fp32 累加规避） | ✅ 已建 + 真机取证（**缺口复现**——bf16 败于 MLIR→LLIR、fp16 正常、规避有效；最小复现即触发；可作回归门禁） |
+| `probe-nvjitlink-gap/` | #24 libnvJitLink / nvJitLink.h 缺失 | A 三态基线 + C1/C1b IR 输入面定界 + B shim 真机验证（e2e 链接→加载→执行） | ✅ 已建 + 真机取证（**②段确证可行**——探针 B e2e PASS ×2，2026-12-27；③段终证加固；libNVVM 同族段 C1 判负维持；补丁族互链 `patches/nvjitlink-shim/`；见包内 README） |
+| `probe-htkw-queueblock-contention/` | #25 htkwCreateQueueBlock type:21 跨进程争用 → teardown 挂起 | holder/churn 最小复现（剥离 vllm/torch）+ 24 格边界矩阵（争用时机 × 操作类型 × 退出路径 × 设备 × 对端足迹）+ htkw 直调探索 + 挂起现场取证 | ✅ 已建 + 真机取证（**最小复现确证 + 触发边界定界**：自然服务器负载下复现同签名 + 重试收敛行捕获；21+3 格最小对端画像全 CLEAN → 触发需完整服务器足迹；见包内 README + REPORT.md） |
+| `probe-noh-device-segfault/` | #26 无可见设备 hctlassExHandleCreate 段错误 | 20 行 C++ 最小复现 + 设备隐藏环境变量变体矩阵（HC/CUDA/HIP/HPCC_VISIBLE_DEVICES） | ✅ 已建 + 真机取证（**复现确证**——`HPCC_VISIBLE_DEVICES=""` → SIGSEGV core，utils.cpp:10 同签名；枚举只认 HPCC_VISIBLE_DEVICES；见包内 README） |
 
 ## 计划探针（按 GAPS.md 优先级）
 

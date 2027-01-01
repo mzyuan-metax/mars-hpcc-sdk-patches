@@ -1,0 +1,4 @@
+[2026-12-28 08:41:49.626Z] churn pid=957394 tag=M09-reset-idleholder OP=reset iters=20 work=64MB begin
+[2026-12-28 08:41:49.628Z] churn pid=957394 tag=M09-reset-idleholder workload done (ctx+alloc+stream+memcpy) — entering reset path
+[2026-12-28 08:41:49.629Z] churn pid=957394 tag=M09-reset-idleholder explicit destroy done 0.000s — now natural exit
+[2026-12-28 08:41:49.629Z] churn pid=957394 tag=M09-reset-idleholder returning from main — natural teardown begins

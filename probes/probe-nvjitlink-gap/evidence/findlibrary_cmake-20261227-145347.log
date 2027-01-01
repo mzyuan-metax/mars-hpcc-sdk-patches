@@ -1,0 +1,52 @@
+== 探针 D-2：cmake find_library 集成验证（20261227-145347）==
+shim prefix: <repo>/probes/probe-nvjitlink-gap/work/shim-install
+cmake: <home>/fa-venv/bin/cmake (cmake version 4.5.1)
+
+--- [A] 最小载体（find_path + find_library，-DCMAKE_PREFIX_PATH）---
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- NVJITLINK_INCLUDE_DIR=<repo>/probes/probe-nvjitlink-gap/work/shim-install/include
+-- NVJITLINK_LIB=<repo>/probes/probe-nvjitlink-gap/work/shim-install/lib/libnvJitLink.so
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: <repo>/probes/probe-nvjitlink-gap/work/findlib_build
+[ 50%] Building C object CMakeFiles/findlib_probe.dir/main.c.o
+[100%] Linking C executable findlib_probe
+[100%] Built target findlib_probe
+--- 运行（CPU）---
+findlib_probe: nvJitLinkVersion rc=0 1.0
+A-RESULT: PASS（find_library 命中 + 编译链接运行闭环）
+
+--- [B] cuda-samples 12.9 jitLto 载体（上游 CMakeLists 原样）---
+configure（-DCMAKE_LIBRARY_PATH=<repo>/probes/probe-nvjitlink-gap/work/shim-install/lib -DCUDAToolkit_ROOT=<home>/cu-bridge/CUDA_DIR）...
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Configuring done (1.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: <repo>/probes/probe-nvjitlink-gap/work/jitlto_build
+configure rc=0
+find_library 命中断言: PASS（链接命令含 shim：<repo>/probes/probe-nvjitlink-gap/work/shim-install/lib/libnvJitLink.so）
+build...
+<home>/cs-mars/12.9/Samples/4_CUDA_Libraries/jitLto/jitLto.cpp:39:30: note: in definition of macro ‘NVRTC_SAFE_CALL’
+   39 |         nvrtcResult result = x;                                                                       \
+      |                              ^
+<home>/cs-mars/12.9/Samples/4_CUDA_Libraries/jitLto/jitLto.cpp:121:21: error: ‘nvrtcGetLTOIR’ was not declared in this scope; did you mean ‘nvrtcGetPTX’?
+  121 |     NVRTC_SAFE_CALL(nvrtcGetLTOIR(prog, *ltoIR));
+      |                     ^~~~~~~~~~~~~
+<home>/cs-mars/12.9/Samples/4_CUDA_Libraries/jitLto/jitLto.cpp:39:30: note: in definition of macro ‘NVRTC_SAFE_CALL’
+   39 |         nvrtcResult result = x;                                                                       \
+      |                              ^
+gmake[2]: *** [CMakeFiles/jitLto.dir/build.make:79: CMakeFiles/jitLto.dir/jitLto.cpp.o] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/jitLto.dir/all] Error 2
+gmake: *** [Makefile:91: all] Error 2
+build rc=2
+--- 失败面定界（预期：止步 nvrtcGetLTOIR 面——LTO 死路输入生成端；nvJitLink 面零失败）---
+
+nvJitLink* undefined 数: 0（预期 0——shim 全解析）
+nvrtcGetLTOIR* undefined 数: 0（链接级形态）
+nvrtcGetLTOIR not-declared 数: 2（编译级形态——桥 nvrtc.h 无声明）
+nvJitLink* 编译错误数: 0（预期 0——统一声明头解析无碍）
+B-RESULT: PASS（nvJitLink 面全解析；止步 LTO 死路输入生成端（nvrtcGetLTOIR 声明/符号缺）——口径与 GAPS #24 一致）
+== done: <repo>/probes/probe-nvjitlink-gap/evidence/findlibrary_cmake-20261227-145347.log ==

@@ -1,0 +1,3 @@
+[2026-12-28 08:42:56.903Z] churn pid=958093 tag=M10-exit-crossdevice OP=exit iters=20 work=64MB begin
+[2026-12-28 08:42:56.906Z] churn pid=958093 tag=M10-exit-crossdevice workload done (ctx+alloc+stream+memcpy) — entering exit path
+[2026-12-28 08:42:56.906Z] churn pid=958093 tag=M10-exit-crossdevice returning from main — natural teardown begins

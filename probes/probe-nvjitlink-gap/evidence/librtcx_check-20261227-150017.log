@@ -1,0 +1,35 @@
+== 探针 D-4：librtcx 桩消费方兼容性核验（20261227-150017）==
+cudf-work: <home>/cudf-mars-work  unified-header: <repo>/patches/mars-compat-headers/nvJitLink.h
+
+--- [1] librtcx 全 TU 语法检查（统一声明面，-I 最前覆盖旧桩）---
+ALL LIBRTCX TUS SYNTAX-OK（统一声明面）
+
+--- [2] librtcx nvJitLink 符号引用面（decltype 消费）---
+FOR_EACH_NVJITLINK_FUNC 清单（rtcx.cpp）：
+#define FOR_EACH_NVJITLINK_FUNC(DO_IT) \
+  DO_IT(Version)                       \
+  DO_IT(Create)                        \
+  DO_IT(Destroy)                       \
+  DO_IT(AddData)                       \
+  DO_IT(AddFile)                       \
+  DO_IT(Complete)                      \
+  DO_IT(GetLinkedCubinSize)            \
+  DO_IT(GetLinkedCubin)                \
+  DO_IT(GetLinkedPtxSize)              \
+  DO_IT(GetLinkedPtx)                  \
+  DO_IT(GetErrorLogSize)               \
+  DO_IT(GetErrorLog)                   \
+  DO_IT(GetInfoLog)                    \
+  DO_IT(GetInfoLogSize)
+nvJitLinkGetInfo 引用数: 0（预期 0——GetInfo 移除依据）
+非官方枚举引用（PTX_V1/OPTIXIR）: 0（预期 0）
+
+--- [3] 链接级影响面：直接调用 TU × 无/有 shim ---
+TU 编译（统一声明面）: rc=0
+--- 无 shim 链接（预期 FAIL：undefined symbol——声明面须链接 shim 库）---
+无 shim 链接 rc=1（预期非零）
+--- shim 在位链接（预期 PASS）---
+shim 链接 rc=0（预期零）
+
+RESULT: PASS（统一声明面编译级兼容 + 链接级影响面实证；JIT 默认禁用口径不受影响）
+== done: <repo>/probes/probe-nvjitlink-gap/evidence/librtcx_check-20261227-150017.log ==
